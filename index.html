@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jammoul &amp; Hosek – Webdesign aus Stuttgart</title>
+  <meta name="description" content="Wir gestalten und bauen Websites für Betriebe, Praxen und Selbstständige aus Stuttgart. Persönlich, direkt erreichbar, von der ersten Skizze bis zum Start.">
+  <meta name="theme-color" content="#000000">
+  <!-- VORSCHAU: vor dem echten Livegang entfernen -->
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Open Graph: Domain eintragen, sobald sie feststeht -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="Jammoul &amp; Hosek">
+  <meta property="og:title" content="J&amp;H – Webdesign aus Stuttgart">
+  <meta property="og:description" content="Wir gestalten und bauen Websites für Betriebe aus Stuttgart.">
+  <meta property="og:url" content="https://jammoul2001.github.io/jh-webdesign/">
+  <meta property="og:image" content="https://jammoul2001.github.io/jh-webdesign/assets/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+
+  <link rel="preload" href="assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/cormorant-garamond-latin-700-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('intro');setTimeout(function(){d.classList.remove('intro')},3500);}})(document.documentElement);</script>
+</head>
+<body>
+  <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+
+  <header class="site-header" data-header>
+    <div class="site-header__inner">
+      <a class="logo" href="#top" aria-label="Jammoul &amp; Hosek, zum Seitenanfang">J&amp;H</a>
+      <nav class="nav" aria-label="Hauptnavigation">
+        <ul class="nav__list">
+          <li><a href="#ueber-uns">Über uns</a></li>
+          <li><a href="#arbeitsweise">Arbeitsweise</a></li>
+          <li><a href="#arbeiten">Arbeiten</a></li>
+          <li><a href="#leistungen">Leistungen</a></li>
+          <li><a href="#ablauf">Ablauf</a></li>
+        </ul>
+      </nav>
+      <a class="pill pill--header" href="#kontakt">Kontakt</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menü öffnen" data-menu-toggle>
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="mobile-menu" id="mobile-menu" hidden data-mobile-menu>
+      <ul>
+        <li><a href="#ueber-uns">Über uns</a></li>
+        <li><a href="#arbeitsweise">Arbeitsweise</a></li>
+        <li><a href="#arbeiten">Arbeiten</a></li>
+        <li><a href="#leistungen">Leistungen</a></li>
+        <li><a href="#ablauf">Ablauf</a></li>
+        <li><a href="#kontakt">Kontakt</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="inhalt">
+    <!-- HERO -->
+    <section class="hero" id="top" data-hero>
+      <div class="hero__glow" aria-hidden="true"></div>
+      <div class="container hero__inner">
+        <div class="hero__content">
+          <h1 class="hero__title">
+            <span class="line"><span class="line__inner">Wir gestalten</span></span>
+            <span class="line"><span class="line__inner">und bauen</span></span>
+            <span class="line line--rotator">
+              <span class="line__inner">
+                <span class="sr-only">Websites</span>
+                <span class="rotator" aria-hidden="true" data-rotator>
+                  <em class="rotator__word">Websites</em>
+                  <em class="rotator__word">Landingpages</em>
+                  <em class="rotator__word">Online-Auftritte</em>
+                  <em class="rotator__word">Onepager</em>
+                </span>
+              </span>
+            </span>
+            <span class="line"><span class="line__inner">für Ihren Betrieb.</span></span>
+          </h1>
+          <div class="hero__actions" data-hero-actions>
+            <a class="pill pill--solid" href="#kontakt" data-magnetic>Projekt anfragen</a>
+            <a class="pill" href="#ueber-uns">Über uns</a>
+          </div>
+        </div>
+
+        <!-- Code wird Website: Inhalt baut main.js -->
+        <div class="hero__visual" data-hero-visual aria-hidden="true">
+          <div class="device-tilt" data-device-tilt>
+            <div class="device" data-device>
+              <div class="device__bar">
+                <span class="device__dots"><i></i><i></i><i></i></span>
+                <span class="device__tab" data-device-label>index.html</span>
+              </div>
+              <div class="device__body">
+                <pre class="code" data-code></pre>
+                <div class="site" data-site></div>
+                <span class="device__scan" data-scan></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Umriss des "&" (wird vom Punkte-& im Ablauf genutzt) -->
+      <svg class="sr-only" aria-hidden="true" focusable="false"><path data-amp-path d="M313 -12Q251 -12 202.0 12.5Q153 37 120.5 78.5Q88 120 76.0 172.0Q64 224 76 278Q88 333 121.0 375.0Q154 417 202.0 441.0Q250 465 302 465Q328 465 352 459Q370 454 385 445Q402 464 415 483Q438 518 438 548Q438 568 430.0 578.0Q422 588 412.5 594.0Q403 600 395.0 609.0Q387 618 387 636Q387 656 399.0 668.5Q411 681 430 681Q458 681 472.0 658.5Q486 636 486 601Q486 555 463.5 511.5Q441 468 403.0 427.0Q365 386 317.5 346.0Q270 306 220 268Q187 243 155 217Q156 207 159 198Q171 148 199.0 112.5Q227 77 266.0 58.0Q305 39 349 39Q407 39 456.0 71.0Q505 103 536 163Q559 208 567 267Q554 273 542 281Q512 297 483.5 309.0Q455 321 430 321Q414 321 406.0 315.0Q398 309 398 300Q398 290 404 282L415 265Q420 256 420 246Q420 237 413.5 227.0Q407 217 390 217Q377 217 367.0 225.0Q357 233 357 254Q357 283 376.0 309.5Q395 336 425.0 353.0Q455 370 487 370Q514 370 543.0 358.5Q572 347 600.5 332.0Q629 317 655.0 305.5Q681 294 703 294Q717 294 725.0 299.0Q733 304 733 312Q733 322 726.0 328.5Q719 335 712.0 344.0Q705 353 705 366Q705 378 713.5 385.0Q722 392 737 392Q750 392 759.5 385.0Q769 378 769 356Q769 329 753.0 302.0Q737 275 711.0 257.0Q685 239 655 239Q628 239 600 252Q593 254 586 258Q575 183 546 129Q508 58 448.0 23.0Q388 -12 313 -12ZM319 378Q307 412 288 423Q267 436 249 436Q224 436 205.5 418.5Q187 401 174.5 372.5Q162 344 156 310Q150 273 152 240Q168 253 186 267Q228 300 272 337Q296 358 319 378Z"/></svg>
+    </section>
+
+    <!-- ÜBER UNS: Text leuchtet beim Scrollen auf -->
+    <section class="statement" id="ueber-uns" aria-label="Über uns">
+      <div class="container">
+        <p class="statement__text" data-reveal-words>Wir sind ein kleines Webdesign-Studio aus Stuttgart. Wir gestalten und programmieren Websites für Betriebe, Praxen und Selbstständige.</p>
+      </div>
+    </section>
+
+    <!-- ARBEITSWEISE: versetzte Karten -->
+    <section class="section section--light" id="arbeitsweise" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-intro">
+          <h2 id="how-title">So arbeiten <em>wir</em>.</h2>
+          <p>Damit aus Ihrer Idee eine Website wird, die zu Ihrem Betrieb passt und funktioniert.</p>
+        </div>
+
+        <ul class="cards">
+          <li class="card">
+            <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/></svg>
+            <h3>Wir hören <em>zu</em>.</h3>
+            <p>Bevor wir gestalten, verstehen wir Ihren Betrieb: was Sie anbieten, wen Sie erreichen wollen und was Ihre Kunden suchen.</p>
+            <div class="card__visual card__visual--chat" aria-hidden="true">
+              <span class="chip">Was bieten Sie an?</span>
+              <span class="chip chip--grad">Wer sind Ihre Kunden?</span>
+              <span class="chip">Was soll die Seite können?</span>
+            </div>
+          </li>
+          <li class="card">
+            <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3"/></svg>
+            <h3>Klare <em>Absprachen</em>.</h3>
+            <p>Sie wissen von Anfang an, was Sie bekommen, was es kostet und wann es fertig ist.</p>
+            <div class="card__visual card__visual--timeline" aria-hidden="true">
+              <span class="timeline__line"></span>
+              <span class="chip">Entwurf</span>
+              <span class="chip">Umsetzung</span>
+              <span class="chip chip--grad">Start</span>
+            </div>
+          </li>
+          <li class="card">
+            <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+            <h3>Fürs <em>Handy</em> gebaut.</h3>
+            <p>Viele Ihrer Kunden suchen unterwegs. Deshalb planen wir jede Seite zuerst für kleine Bildschirme.</p>
+            <div class="card__visual card__visual--phone" aria-hidden="true">
+              <span class="phone"><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+          </li>
+          <li class="card">
+            <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5M8 11l2 2 4-4"/></svg>
+            <h3>Wir testen <em>alles</em>.</h3>
+            <p>Jede Seite prüfen wir auf Handy, Tablet und Rechner, bevor sie online geht.</p>
+            <div class="card__visual card__visual--checks" aria-hidden="true">
+              <span class="chip chip--check">Handy</span>
+              <span class="chip chip--check">Tablet</span>
+              <span class="chip chip--check">Rechner</span>
+            </div>
+          </li>
+          <li class="card">
+            <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
+            <h3>Schnell und <em>sicher</em>.</h3>
+            <p>Kurze Ladezeiten, saubere Technik und keine unnötigen Tracker. Dazu bringen wir Erfahrung aus der Cybersecurity mit.</p>
+            <div class="card__visual card__visual--speed" aria-hidden="true">
+              <span class="speed__label">Ladezeit</span>
+              <span class="speed__bar"><i></i></span>
+            </div>
+          </li>
+          <li class="card">
+            <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg>
+            <h3>Wir bleiben <em>da</em>.</h3>
+            <p>Nach dem Start sind wir weiter erreichbar, wenn sich bei Ihnen etwas ändert.</p>
+            <div class="card__visual card__visual--updates" aria-hidden="true">
+              <span class="chip chip--check">Öffnungszeiten geändert</span>
+              <span class="chip chip--check">Neues Foto eingebaut</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- VERBINDUNG: die &-Szene -->
+    <section class="bridge" aria-labelledby="bridge-title" data-bridge>
+      <div class="bridge__stage" data-bridge-stage>
+        <h2 class="bridge__title" id="bridge-title">Eine Website verbindet Ihren Betrieb mit den Menschen, die ihn <em>suchen</em>.</h2>
+        <ul class="bridge__pairs" data-bridge-pairs>
+          <li><span>Ihr Café</span> <span class="bridge__amp">&amp;</span> <span>seine Stammgäste</span></li>
+          <li><span>Ihre Praxis</span> <span class="bridge__amp">&amp;</span> <span>neue Patienten</span></li>
+          <li><span>Ihr Handwerk</span> <span class="bridge__amp">&amp;</span> <span>Aufträge aus der Nähe</span></li>
+          <li><span>Ihr Laden</span> <span class="bridge__amp">&amp;</span> <span>Kunden von nebenan</span></li>
+          <li><span>Ihre Idee</span> <span class="bridge__amp">&amp;</span> <span>die ersten Kunden</span></li>
+          <li><span>Sie</span> <span class="bridge__amp">&amp;</span> <span>wir</span></li>
+        </ul>
+        <p class="bridge__note">Wir bauen das &amp; dazwischen.</p>
+      </div>
+    </section>
+
+    <!-- ARBEITEN -->
+    <section class="section section--light work" id="arbeiten" aria-labelledby="work-title">
+      <div class="container">
+        <div class="section-intro">
+          <h2 id="work-title">Unsere <em>Arbeiten</em>.</h2>
+        </div>
+      </div>
+      <div class="work__list">
+        <article class="work-card work-card--wide" style="--tint: #8E5F6A">
+          <div class="work-card__media" data-parallax-media>
+            <img src="assets/img/empire-jewelry.jpg" width="1440" height="900" loading="lazy" alt="Startseite von Empire Jewelry: Überschrift „Jewelry made to your wish“ neben einer goldenen Namenskette">
+          </div>
+          <div class="work-card__bar">
+            <div class="work-card__meta">
+              <h3>Empire Jewelry.</h3>
+              <p>Website für Schmuck nach Wunsch, auf Englisch und Arabisch, mit Vorschau für Namensketten.</p>
+            </div>
+            <a class="pill" href="https://empire-jewelry.github.io/" target="_blank" rel="noopener">Website ansehen</a>
+          </div>
+        </article>
+        <article class="work-card work-card--next">
+          <p class="work-next__text">Weitere Projekte <em>folgen</em>.</p>
+          <a class="pill pill--solid" href="#kontakt">Projekt anfragen</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- LEISTUNGEN -->
+    <section class="section services" id="leistungen" aria-labelledby="services-title">
+      <div class="container">
+        <div class="section-intro section-intro--center">
+          <h2 id="services-title">Was wir <em>machen</em>.</h2>
+          <p class="highlight-text">Wir gestalten <strong>neue Websites</strong> und bringen <strong>bestehende Seiten</strong> auf den neuen Stand. Wir sorgen dafür, dass Sie <strong>bei Google gefunden</strong> werden, und kümmern uns danach um <strong>Pflege und Änderungen</strong>. So können Sie sich auf Ihren Betrieb konzentrieren.</p>
+        </div>
+        <ul class="service-grid">
+          <li>
+            <h3>Neue Website</h3>
+            <p>Von der ersten Skizze bis zur fertigen Seite, passend zu Ihrem Betrieb. Pflichtseiten wie Impressum und Datenschutz bauen wir sauber ein, die Texte dafür kommen von Ihnen oder Ihrer Rechtsberatung.</p>
+          </li>
+          <li>
+            <h3>Relaunch &amp; Aufräumen</h3>
+            <p>Ihre Website ist in die Jahre gekommen? Wir übernehmen, was gut ist, und erneuern den Rest: Design, Texte, Aufbau und Technik.</p>
+          </li>
+          <li>
+            <h3>Google &amp; Ladezeit</h3>
+            <p>Ein sauberer Seitenaufbau, passende Titel und Beschreibungen, kurze Ladezeiten und Hilfe beim Google-Unternehmensprofil.</p>
+          </li>
+          <li>
+            <h3>Pflege &amp; Änderungen</h3>
+            <p>Neue Öffnungszeiten, ein neues Angebot, ein neues Foto: Sie schicken uns die Änderung, wir bauen sie ein. Auf Wunsch auch Updates und Hosting.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ABLAUF -->
+    <section class="section process" id="ablauf" aria-labelledby="process-title">
+      <div class="container process__layout">
+        <div class="process__main">
+          <div class="section-intro">
+            <h2 id="process-title">So läuft ein Projekt <em>ab</em>.</h2>
+          </div>
+          <ol class="steps" data-steps>
+            <li class="step">
+              <span class="step__num" aria-hidden="true">1</span>
+              <p><strong>Kennenlernen.</strong> Wir sprechen über Ihren Betrieb, Ihre Kunden und darüber, was die Website leisten soll. Danach wissen Sie, was wir vorschlagen und was es kostet.</p>
+            </li>
+            <li class="step">
+              <span class="step__num" aria-hidden="true">2</span>
+              <p><strong>Entwurf.</strong> Sie sehen das Design, bevor wir programmieren, und sagen uns, was passt und was nicht.</p>
+            </li>
+            <li class="step">
+              <span class="step__num" aria-hidden="true">3</span>
+              <p><strong>Umsetzung.</strong> Wir bauen die Seite und testen sie auf Handy, Tablet und Rechner. Sie bekommen vorab einen Link zum Ausprobieren.</p>
+            </li>
+            <li class="step">
+              <span class="step__num" aria-hidden="true">4</span>
+              <p><strong>Start.</strong> Die Seite geht online. Danach bleiben wir erreichbar, wenn sich bei Ihnen etwas ändert.</p>
+            </li>
+          </ol>
+        </div>
+        <div class="process__visual" aria-hidden="true">
+          <canvas class="dot-amp" data-dot-amp></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEAM -->
+    <section class="section section--light team" id="team" aria-labelledby="team-title">
+      <div class="container">
+        <div class="section-intro section-intro--center">
+          <h2 id="team-title">Zwei Leute, kurze <em>Wege</em>.</h2>
+          <p>Wir kommen aus der Fahrzeugtechnik und bringen Erfahrung in Software und Cybersecurity mit. Bei uns sprechen Sie direkt mit denen, die Ihre Website gestalten und bauen.</p>
+        </div>
+        <div class="team__grid">
+          <figure class="person">
+            <div class="person__photo" role="img" aria-label="Platzhalter für ein Foto von Jammoul">
+              <span class="person__initial" aria-hidden="true">J</span>
+              <span class="ph-tag">Platzhalter: Foto</span>
+            </div>
+            <figcaption>
+              <h3>Jammoul</h3>
+              <p class="person__role">Ingenieur für Fahrzeugtechnik</p>
+              <ul class="skills" aria-label="Kenntnisse">
+                <li>Python</li><li>Java</li><li>MATLAB</li><li>Software</li><li>Cybersecurity</li>
+              </ul>
+            </figcaption>
+          </figure>
+          <figure class="person">
+            <div class="person__photo" role="img" aria-label="Platzhalter für ein Foto von Hosek">
+              <span class="person__initial" aria-hidden="true">H</span>
+              <span class="ph-tag">Platzhalter: Foto</span>
+            </div>
+            <figcaption>
+              <h3>Hosek</h3>
+              <p class="person__role">Ingenieur für Fahrzeugsysteme</p>
+              <ul class="skills" aria-label="Kenntnisse">
+                <li>JavaScript</li><li>CSS</li><li>MATLAB</li><li>Software</li><li>Cybersecurity</li>
+              </ul>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- KONTAKT -->
+    <section class="section contact" id="kontakt" aria-labelledby="contact-title">
+      <div class="container contact__layout">
+        <div class="contact__intro">
+          <h2 id="contact-title">Lassen Sie uns <em>reden</em>.</h2>
+          <p>Ein paar Sätze reichen: Was machen Sie, und was soll Ihre Website können? Wir melden uns persönlich bei Ihnen.</p>
+          <dl class="contact__direct">
+            <div><dt>E-Mail</dt><dd><a href="mailto:kontakt@jh-webdesign.de">kontakt@jh-webdesign.de</a></dd></div>
+            <div><dt>Telefon</dt><dd><a href="tel:+4917683512977">+49 176 83512977</a></dd></div>
+          </dl>
+        </div>
+
+        <!-- PLATZHALTER: action auf Formular-Dienst setzen (z. B. Formspree) und data-demo entfernen -->
+        <form class="form" action="#" method="post" novalidate data-form data-demo>
+          <div class="field">
+            <label for="f-name">Name</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-err">
+            <p class="field__error" id="f-name-err" data-error-for="f-name"></p>
+          </div>
+          <div class="field">
+            <label for="f-mail">E-Mail</label>
+            <input id="f-mail" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="f-mail-err">
+            <p class="field__error" id="f-mail-err" data-error-for="f-mail"></p>
+          </div>
+          <div class="field">
+            <label for="f-company">Betrieb oder jetzige Website <span class="field__opt">(optional)</span></label>
+            <input id="f-company" name="company" type="text" autocomplete="organization">
+          </div>
+          <div class="field">
+            <label for="f-msg">Worum geht es?</label>
+            <textarea id="f-msg" name="message" rows="4" required aria-describedby="f-msg-err"></textarea>
+            <p class="field__error" id="f-msg-err" data-error-for="f-msg"></p>
+          </div>
+          <div class="field field--check">
+            <input id="f-privacy" name="privacy" type="checkbox" required aria-describedby="f-privacy-err">
+            <label for="f-privacy">Ich habe die <a href="datenschutz.html">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage gespeichert werden.</label>
+            <p class="field__error" id="f-privacy-err" data-error-for="f-privacy"></p>
+          </div>
+          <button class="pill pill--solid pill--submit" type="submit" data-magnetic>Anfrage senden</button>
+          <p class="form__status" role="status" aria-live="polite" data-form-status></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <a class="logo" href="#top" aria-label="Zum Seitenanfang">J&amp;H</a>
+      <p>© 2026 Jammoul &amp; Hosek</p>
+      <ul class="site-footer__links">
+        <li><a href="impressum.html">Impressum</a></li>
+        <li><a href="datenschutz.html">Datenschutz</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="assets/vendor/gsap.min.js" defer></script>
+  <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="assets/vendor/lenis.min.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>
