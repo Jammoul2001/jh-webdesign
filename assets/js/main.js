@@ -162,75 +162,6 @@
     });
   }
 
-  /* ---------- "&" aus Punkten (Ablauf) ---------- */
-  const ampPathData = document.querySelector('[data-amp-path]')?.getAttribute('d');
-  const dotCanvas = document.querySelector('[data-dot-amp]');
-  let dotAmp = null;
-  if (dotCanvas && ampPathData && dotCanvas.getContext) {
-    dotAmp = createDotAmp(dotCanvas, ampPathData);
-    dotAmp.draw(reduceMQ.matches || !hasGsap ? 1 : 0);
-  }
-
-  function createDotAmp(canvas, d) {
-    const ctx = canvas.getContext('2d');
-    const path = new Path2D(d);
-    const box = { x: 70, y: -681, w: 699, h: 693 }; // Umriss des Zeichens (y nach unten)
-    const stops = [[79, 79, 255], [143, 124, 255], [233, 184, 255]];
-    let dots = [], size = 0, dpr = 1, gap = 8, minY = 0, maxY = 0, progress = 0;
-
-    const mix = (t) => {
-      const seg = t < 0.5 ? 0 : 1;
-      const lt = t < 0.5 ? t * 2 : (t - 0.5) * 2;
-      const a = stops[seg], b = stops[seg + 1];
-      return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * lt)).join(',')})`;
-    };
-
-    function build() {
-      size = canvas.clientWidth;
-      if (!size) return;
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.round(size * dpr);
-      canvas.height = Math.round(size * dpr);
-      const s = (size * 0.9) / Math.max(box.w, box.h);
-      const ox = (size - box.w * s) / 2 - box.x * s;
-      const oy = (size - box.h * s) / 2 - box.y * s;
-      gap = Math.max(6, size / 58);
-      ctx.setTransform(s * dpr, 0, 0, -s * dpr, ox * dpr, oy * dpr);
-      dots = [];
-      for (let y = gap / 2; y < size; y += gap) {
-        for (let x = gap / 2; x < size; x += gap) {
-          if (ctx.isPointInPath(path, x * dpr, y * dpr)) dots.push({ x, y, c: mix(x / size) });
-        }
-      }
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      minY = Math.min(...dots.map((p) => p.y));
-      maxY = Math.max(...dots.map((p) => p.y));
-    }
-
-    function draw(p) {
-      progress = p;
-      if (!size) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, size, size);
-      const level = maxY - p * (maxY - minY + gap);
-      const r = gap * 0.24;
-      for (const dot of dots) {
-        const lit = dot.y >= level;
-        const edge = lit && dot.y < level + gap * 1.5 && p < 1;
-        ctx.beginPath();
-        ctx.fillStyle = lit ? dot.c : '#2a2a2a';
-        ctx.arc(dot.x, dot.y, edge ? r * 1.6 : r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    build();
-    if ('ResizeObserver' in window) {
-      new ResizeObserver(() => { build(); draw(progress); }).observe(canvas);
-    }
-    return { draw };
-  }
-
   /* ---------- Hero: Code wird Website ---------- */
   const SCENES_DE = [
     {
@@ -574,7 +505,6 @@
 
   mm.add('(prefers-reduced-motion: reduce)', () => {
     document.querySelectorAll('.card').forEach((c) => c.classList.add('is-in'));
-    dotAmp && dotAmp.draw(1);
     codeSite && codeSite.showStatic(0);
     heroMedia && heroMedia.showStill('cafe');
   });
@@ -772,20 +702,6 @@
         scrollTrigger: { trigger: media, start: 'top bottom', end: 'top 25%', scrub: true },
       });
     });
-
-    /* ---- Ablauf: Punkte-& füllt sich ---- */
-    if (dotAmp) {
-      dotAmp.draw(0);
-      // Breit: füllt sich mit den Schritten (Grafik klebt daneben). Schmal: füllt sich, wenn sie selbst im Bild ist.
-      const narrow = window.matchMedia('(max-width: 880px)').matches;
-      ScrollTrigger.create({
-        trigger: narrow ? dotCanvas : '[data-steps]',
-        start: narrow ? 'top 85%' : 'top 75%',
-        end: narrow ? 'bottom 35%' : 'bottom 55%',
-        scrub: true,
-        onUpdate: (self) => dotAmp.draw(self.progress),
-      });
-    }
 
     return () => cleanups.forEach((fn) => fn());
   });
