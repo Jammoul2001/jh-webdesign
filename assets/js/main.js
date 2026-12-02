@@ -2,6 +2,32 @@
    GSAP + ScrollTrigger + Lenis, alles lokal eingebunden (keine fremden Server). */
 (() => {
   const root = document.documentElement;
+  // Sprache der Seite (de oder en) und Pfad zur Website-Wurzel (für Bilder aus dem Skript)
+  const LANG = (root.lang || 'de').toLowerCase().indexOf('en') === 0 ? 'en' : 'de';
+  const SCRIPT_SRC = document.currentScript && document.currentScript.src;
+  const BASE = SCRIPT_SRC ? new URL('../../', SCRIPT_SRC).href : '';
+  const T = {
+    de: {
+      menuOpen: 'Menü öffnen',
+      menuClose: 'Menü schließen',
+      errName: 'Bitte geben Sie Ihren Namen ein.',
+      errMailMissing: 'Bitte geben Sie Ihre E-Mail-Adresse ein.',
+      errMailInvalid: 'Diese E-Mail-Adresse ist unvollständig. Beispiel: name@firma.de',
+      errMsg: 'Bitte schreiben Sie kurz, worum es geht.',
+      errPrivacy: 'Bitte bestätigen Sie, dass Sie die Datenschutzerklärung gelesen haben.',
+      demo: 'Hinweis: Das Formular ist noch nicht angebunden. Ihre Anfrage wurde nicht gesendet.',
+    },
+    en: {
+      menuOpen: 'Open menu',
+      menuClose: 'Close menu',
+      errName: 'Please enter your name.',
+      errMailMissing: 'Please enter your email address.',
+      errMailInvalid: 'This email address is incomplete. Example: name@company.com',
+      errMsg: 'Please tell us briefly what it is about.',
+      errPrivacy: 'Please confirm that you have read the privacy policy.',
+      demo: 'Note: The form is not connected yet. Your request was not sent.',
+    },
+  }[LANG];
   const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   const hasGsap = !!(window.gsap && window.ScrollTrigger);
   const header = document.querySelector('[data-header]');
@@ -35,7 +61,7 @@
     menu.hidden = false;
     requestAnimationFrame(() => menu.classList.add('is-open'));
     menuToggle.setAttribute('aria-expanded', 'true');
-    menuToggle.setAttribute('aria-label', 'Menü schließen');
+    menuToggle.setAttribute('aria-label', T.menuClose);
     header.classList.add('menu-open');
     header.classList.remove('is-hidden');
     lenis && lenis.stop();
@@ -46,7 +72,7 @@
     menuOpen = false;
     menu.classList.remove('is-open');
     menuToggle.setAttribute('aria-expanded', 'false');
-    menuToggle.setAttribute('aria-label', 'Menü öffnen');
+    menuToggle.setAttribute('aria-label', T.menuOpen);
     header.classList.remove('menu-open');
     document.body.style.overflow = '';
     lenis && lenis.start();
@@ -99,12 +125,12 @@
   if (form) {
     const status = form.querySelector('[data-form-status]');
     const messages = {
-      'f-name': () => 'Bitte geben Sie Ihren Namen ein.',
+      'f-name': () => T.errName,
       'f-mail': (el) => el.validity.valueMissing
-        ? 'Bitte geben Sie Ihre E-Mail-Adresse ein.'
-        : 'Diese E-Mail-Adresse ist unvollständig. Beispiel: name@firma.de',
-      'f-msg': () => 'Bitte schreiben Sie kurz, worum es geht.',
-      'f-privacy': () => 'Bitte bestätigen Sie, dass Sie die Datenschutzerklärung gelesen haben.',
+        ? T.errMailMissing
+        : T.errMailInvalid,
+      'f-msg': () => T.errMsg,
+      'f-privacy': () => T.errPrivacy,
     };
     const fields = Object.keys(messages).map((id) => document.getElementById(id));
     const check = (el) => {
@@ -129,7 +155,7 @@
       const firstInvalid = fields[results.indexOf(false)];
       if (firstInvalid) { firstInvalid.focus(); return; }
       if (form.hasAttribute('data-demo')) {
-        status.textContent = 'Hinweis: Das Formular ist noch nicht angebunden. Ihre Anfrage wurde nicht gesendet.';
+        status.textContent = T.demo;
         return;
       }
       form.submit();
@@ -206,8 +232,9 @@
   }
 
   /* ---------- Hero: Code wird Website ---------- */
-  const SCENES = [
+  const SCENES_DE = [
     {
+      key: 'cafe',
       domain: 'ihr-cafe.de',
       theme: { bg: '#FBF7F2', ink: '#2A1C12', accent: '#A8703F' },
       logo: 'Ihr Café', nav: ['Karte', 'Über uns', 'Kontakt'], navCta: 'Reservieren',
@@ -216,6 +243,7 @@
       features: ['Frühstück', 'Hausgemachter Kuchen', 'Kaffee to go'],
     },
     {
+      key: 'praxis',
       domain: 'ihre-praxis.de',
       theme: { bg: '#FFFFFF', ink: '#0F2E2B', accent: '#2C8C80' },
       logo: 'Ihre Praxis', nav: ['Leistungen', 'Team', 'Kontakt'], navCta: 'Termin',
@@ -224,6 +252,7 @@
       features: ['Allgemeinmedizin', 'Vorsorge', 'Online-Termine'],
     },
     {
+      key: 'handwerk',
       domain: 'ihr-handwerk.de',
       theme: { bg: '#FAF8F4', ink: '#1E2A1E', accent: '#5B7A45' },
       logo: 'Ihr Handwerk', nav: ['Leistungen', 'Projekte', 'Kontakt'], navCta: 'Anfrage',
@@ -232,6 +261,36 @@
       features: ['Möbel nach Maß', 'Innenausbau', 'Reparaturen'],
     },
   ];
+  const SCENES_EN = [
+    {
+      key: 'cafe',
+      domain: 'your-cafe.com',
+      theme: { bg: '#FBF7F2', ink: '#2A1C12', accent: '#A8703F' },
+      logo: 'Your Café', nav: ['Menu', 'About', 'Contact'], navCta: 'Reserve',
+      title: 'Freshly roasted.', text: 'Here for you every morning.', btn: 'Book a table',
+      img: 'assets/img/hero/cafe.jpg', pos: '50% 55%',
+      features: ['Breakfast', 'Homemade cakes', 'Coffee to go'],
+    },
+    {
+      key: 'praxis',
+      domain: 'your-practice.com',
+      theme: { bg: '#FFFFFF', ink: '#0F2E2B', accent: '#2C8C80' },
+      logo: 'Your Practice', nav: ['Services', 'Team', 'Contact'], navCta: 'Book',
+      title: 'Appointments made easy.', text: 'See free slots instantly.', btn: 'Book appointment',
+      img: 'assets/img/hero/praxis.jpg', pos: '60% 40%',
+      features: ['General practice', 'Check-ups', 'Online booking'],
+    },
+    {
+      key: 'handwerk',
+      domain: 'your-workshop.com',
+      theme: { bg: '#FAF8F4', ink: '#1E2A1E', accent: '#5B7A45' },
+      logo: 'Your Workshop', nav: ['Services', 'Projects', 'Contact'], navCta: 'Enquire',
+      title: 'Built to last.', text: 'From Stuttgart, for your home.', btn: 'Request a quote',
+      img: 'assets/img/hero/handwerk.jpg', pos: '50% 35%',
+      features: ['Custom furniture', 'Interior fit-out', 'Repairs'],
+    },
+  ];
+  const SCENES = (LANG === 'en' ? SCENES_EN : SCENES_DE).map((sc) => ({ ...sc, img: BASE + sc.img }));
 
   // Fotos vorladen, damit sie beim Umbau sofort da sind
   SCENES.forEach((sc) => { const im = new Image(); im.src = sc.img; });
@@ -284,7 +343,7 @@
     return out;
   }
 
-  function createCodeSite(root) {
+  function createCodeSite(root, hooks = {}) {
     const label = root.querySelector('[data-device-label]');
     const codeEl = root.querySelector('[data-code]');
     const site = root.querySelector('[data-site]');
@@ -327,6 +386,7 @@
 
     async function typeCode(s, g, quick) {
       codeEl.textContent = '';
+      if (hooks.onCode) hooks.onCode(s);
       for (const line of (quick ? shortCodeFor(s) : codeFor(s))) {
         const lineEl = document.createElement('span');
         lineEl.className = 'code__line';
@@ -362,7 +422,7 @@
         .to(scan, { opacity: 0, duration: 0.25 }, 0.7)
         .to(codeEl, { opacity: 0, filter: 'blur(6px)', duration: 0.45, ease: 'power2.in' }, 0.3)
         .to(label, { opacity: 0, duration: 0.2 }, 0.3)
-        .add(() => { label.textContent = s.domain; caret.remove(); }, 0.5)
+        .add(() => { label.textContent = s.domain; caret.remove(); if (hooks.onSite) hooks.onSite(s); }, 0.5)
         .to(label, { opacity: 1, duration: 0.3 }, 0.5)
         .set(site, { autoAlpha: 1, y: 0 }, 0.55)
         .fromTo(site, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.75, ease: 'power3.inOut' }, 0.55)
@@ -433,8 +493,71 @@
     return { start, stop, showStatic };
   }
 
+  /* ---------- Hero: Hintergrund-Clips ---------- */
+  function createHeroMedia(root) {
+    const vids = {};
+    root.querySelectorAll('[data-clip]').forEach((v) => { vids[v.dataset.clip] = v; });
+    const saveData = !!(navigator.connection && navigator.connection.saveData);
+    let current = null, inView = true, enabled = false;
+
+    const playV = (v) => {
+      if (!v || !enabled || !inView || document.hidden) return;
+      const p = v.play();
+      if (p && p.catch) p.catch(() => {});
+    };
+    function prepare(key) {
+      const v = vids[key];
+      if (v && enabled && v.preload !== 'auto') { v.preload = 'auto'; v.load(); }
+    }
+    function show(key) {
+      const v = vids[key];
+      if (!v || v === current) return;
+      // play() lädt selbst nach, ein zusätzliches load() würde den Abruf nur abbrechen
+      if (v.preload !== 'auto') v.preload = 'auto';
+      try { if (v.currentTime > 0) v.currentTime = 0; } catch (e) { /* noch nicht geladen */ }
+      v.classList.add('is-active');
+      playV(v);
+      const old = current;
+      current = v;
+      if (old) {
+        old.classList.remove('is-active');
+        setTimeout(() => { if (old !== current) old.pause(); }, 1500);
+      }
+    }
+    // Ruhige Fassung: nur Standbild
+    function showStill(key) {
+      Object.values(vids).forEach((v) => { v.pause(); v.classList.toggle('is-active', v === vids[key]); });
+      current = vids[key];
+    }
+    function enable(on) {
+      enabled = on && !saveData;
+      if (!enabled) Object.values(vids).forEach((v) => v.pause());
+    }
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => {
+        inView = e.isIntersecting;
+        if (!current) return;
+        if (inView) playV(current); else current.pause();
+      }).observe(root);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!current) return;
+      if (document.hidden) current.pause(); else playV(current);
+    });
+    return { show, prepare, showStill, enable };
+  }
+
+  const mediaEl = document.querySelector('[data-hero-media]');
+  const heroMedia = mediaEl ? createHeroMedia(mediaEl) : null;
+
   const deviceEl = document.querySelector('[data-device]');
-  const codeSite = deviceEl ? createCodeSite(deviceEl) : null;
+  const codeSite = deviceEl ? createCodeSite(deviceEl, {
+    // Während getippt wird: Laptop-Clip, nächster Clip lädt schon vor
+    onCode: (s) => { if (heroMedia) { heroMedia.show('code'); heroMedia.prepare(s.key); } },
+    // Sobald die Website steht: passender Clip
+    onSite: (s) => { if (heroMedia) heroMedia.show(s.key); },
+  }) : null;
 
   /* =========================================================
      Animationen (nur wenn GSAP da ist und Bewegung erlaubt)
@@ -442,6 +565,7 @@
   if (!hasGsap) {
     root.classList.remove('intro');
     codeSite && codeSite.showStatic(0);
+    heroMedia && heroMedia.showStill('cafe');
     document.querySelectorAll('.card').forEach((c) => c.classList.add('is-in'));
     return;
   }
@@ -452,6 +576,7 @@
     document.querySelectorAll('.card').forEach((c) => c.classList.add('is-in'));
     dotAmp && dotAmp.draw(1);
     codeSite && codeSite.showStatic(0);
+    heroMedia && heroMedia.showStill('cafe');
   });
 
   mm.add('(prefers-reduced-motion: no-preference)', () => {
@@ -470,8 +595,72 @@
       .from(lines, { yPercent: 115, duration: 1.4, stagger: 0.1 }, 0.15)
       .from(deviceEl, { y: 60, autoAlpha: 0, scale: 0.94, duration: 1.6 }, 0.35)
       .from(actions.children, { y: 24, autoAlpha: 0, duration: 1, stagger: 0.1 }, 0.8);
+    /* ---- Logo: J und H prallen zusammen, das & springt heraus ---- */
+    const logo = document.querySelector('[data-logo]');
+    if (logo) {
+      const lj = logo.querySelector('.logo__j');
+      const lh = logo.querySelector('.logo__h');
+      const la = logo.querySelector('.logo__amp');
+      const spark = logo.querySelector('.logo__spark');
+      const half = () => la.offsetWidth / 2 + 1;
+      const colors = ['#4F4FFF', '#8F7CFF', '#E9B8FF', '#ffffff'];
+      const burst = () => {
+        for (let k = 0; k < 9; k++) {
+          const dot = document.createElement('i');
+          dot.className = 'logo__dot';
+          dot.style.background = colors[k % colors.length];
+          logo.appendChild(dot);
+          const ang = (Math.PI * 2 * k) / 9 + Math.random() * 0.5;
+          const dist = 16 + Math.random() * 16;
+          gsap.fromTo(dot, { x: 0, y: 0, scale: 1, opacity: 1 }, {
+            x: Math.cos(ang) * dist, y: Math.sin(ang) * dist, scale: 0.2, opacity: 0,
+            duration: 0.6 + Math.random() * 0.3, ease: 'power2.out', onComplete: () => dot.remove(),
+          });
+        }
+      };
+
+      gsap.set(la, { scale: 0, rotate: -140, autoAlpha: 0 });
+      gsap.set(spark, { opacity: 0 });
+      const logoTl = gsap.timeline({ delay: 0.25 })
+        .fromTo(lj, { x: -70, autoAlpha: 0 }, { x: half, autoAlpha: 1, duration: 0.5, ease: 'power3.in' }, 0)
+        .fromTo(lh, { x: 70, autoAlpha: 0 }, { x: () => -half(), autoAlpha: 1, duration: 0.5, ease: 'power3.in' }, 0)
+        .addLabel('hit', 0.5)
+        .fromTo(spark, { scale: 0.2, opacity: 1 }, { scale: 1.9, opacity: 0, duration: 0.55, ease: 'power2.out', immediateRender: false }, 'hit')
+        .add(burst, 'hit')
+        .to([lj, lh], { x: 0, duration: 0.8, ease: 'back.out(3)' }, 'hit')
+        .to(la, { scale: 1, rotate: 0, autoAlpha: 1, duration: 0.9, ease: 'back.out(2.2)' }, 'hit');
+
+      // kurze Wiederholung beim Überfahren mit der Maus
+      let hoverTl = null;
+      const replay = () => {
+        if (logoTl.isActive() || (hoverTl && hoverTl.isActive())) return;
+        const w = half() * 0.7;
+        hoverTl = gsap.timeline()
+          .to(lj, { x: w, duration: 0.16, ease: 'power2.in' }, 0)
+          .to(lh, { x: -w, duration: 0.16, ease: 'power2.in' }, 0)
+          .to(la, { scale: 0.3, rotate: -90, duration: 0.16, ease: 'power2.in' }, 0)
+          .fromTo(spark, { scale: 0.2, opacity: 0.9 }, { scale: 1.5, opacity: 0, duration: 0.45, ease: 'power2.out' }, 0.16)
+          .add(burst, 0.16)
+          .to([lj, lh], { x: 0, duration: 0.6, ease: 'back.out(3)' }, 0.16)
+          .to(la, { scale: 1, rotate: 0, duration: 0.7, ease: 'back.out(2.2)' }, 0.16);
+      };
+      const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (canHover) logo.addEventListener('pointerenter', replay);
+      cleanups.push(() => {
+        logoTl.kill();
+        if (hoverTl) hoverTl.kill();
+        logo.removeEventListener('pointerenter', replay);
+        gsap.set([lj, lh, la, spark], { clearProps: 'all' });
+      });
+    }
+
     root.classList.remove('intro');
 
+    if (heroMedia) {
+      heroMedia.enable(true);
+      gsap.from(mediaEl, { opacity: 0, duration: 2, ease: 'power2.out' });
+      cleanups.push(() => { heroMedia.enable(false); heroMedia.showStill('cafe'); });
+    }
     if (codeSite) {
       codeSite.start(450);
       cleanups.push(() => codeSite.showStatic(0));
@@ -480,6 +669,7 @@
     // beim Rausscrollen
     gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } })
       .to(visual, { yPercent: 14, scale: 0.94, opacity: 0.4, ease: 'none' }, 0)
+      .to(mediaEl, { yPercent: 12, ease: 'none' }, 0)
       .to(content, { y: -70, opacity: 0.15, ease: 'none' }, 0);
 
     /* ---- Hero: wechselndes Wort ---- */
@@ -537,7 +727,7 @@
       const rightItems = pairs.slice().reverse().map((p) => `<span class="slot__item">${p[1]}</span>`).join('');
       slot.innerHTML =
         `<div class="slot__col slot__col--left"><div class="slot__track">${leftItems}</div></div>` +
-        `<img class="slot__amp" src="assets/img/amp-grad.svg" alt="">` +
+        `<img class="slot__amp" src="${BASE}assets/img/amp-grad.svg" alt="">` +
         `<div class="slot__col slot__col--right"><div class="slot__track">${rightItems}</div></div>`;
       list.classList.add('sr-only');
       list.after(slot);

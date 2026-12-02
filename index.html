@@ -21,6 +21,8 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
 
+  <link rel="alternate" hreflang="de" href="https://jammoul2001.github.io/jh-webdesign/">
+  <link rel="alternate" hreflang="en" href="https://jammoul2001.github.io/jh-webdesign/en/">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
@@ -35,7 +37,7 @@
 
   <header class="site-header" data-header>
     <div class="site-header__inner">
-      <a class="logo" href="#top" aria-label="Jammoul &amp; Hosek, zum Seitenanfang">J&amp;H</a>
+      <a class="logo" href="#top" aria-label="Jammoul &amp; Hosek, zum Seitenanfang" data-logo><span class="logo__j" aria-hidden="true">J</span><span class="logo__amp" aria-hidden="true">&amp;</span><span class="logo__h" aria-hidden="true">H</span><span class="logo__spark" aria-hidden="true"></span></a>
       <nav class="nav" aria-label="Hauptnavigation">
         <ul class="nav__list">
           <li><a href="#ueber-uns">Über uns</a></li>
@@ -45,6 +47,7 @@
           <li><a href="#ablauf">Ablauf</a></li>
         </ul>
       </nav>
+      <a class="lang-switch" href="en/" hreflang="en" lang="en" aria-label="English version">EN</a>
       <a class="pill pill--header" href="#kontakt">Kontakt</a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menü öffnen" data-menu-toggle>
         <span></span><span></span><span></span>
@@ -65,6 +68,13 @@
   <main id="inhalt">
     <!-- HERO -->
     <section class="hero" id="top" data-hero>
+      <!-- Hintergrund-Clips (Pexels), wechseln passend zum Editor -->
+      <div class="hero__media" aria-hidden="true" data-hero-media>
+        <video class="hero__video" data-clip="code" muted playsinline loop preload="none" poster="assets/video/code.jpg" src="assets/video/code.mp4"></video>
+        <video class="hero__video" data-clip="cafe" muted playsinline loop preload="none" poster="assets/video/cafe.jpg" src="assets/video/cafe.mp4"></video>
+        <video class="hero__video" data-clip="praxis" muted playsinline loop preload="none" poster="assets/video/praxis.jpg" src="assets/video/praxis.mp4"></video>
+        <video class="hero__video" data-clip="handwerk" muted playsinline loop preload="none" poster="assets/video/handwerk.jpg" src="assets/video/handwerk.mp4"></video>
+      </div>
       <div class="hero__glow" aria-hidden="true"></div>
       <div class="container hero__inner">
         <div class="hero__content">

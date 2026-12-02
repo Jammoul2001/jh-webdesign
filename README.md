@@ -16,6 +16,7 @@ Dann http://127.0.0.1:5180/ öffnen. `serve.py` verbietet dem Browser das Zwisch
 - `assets/css/style.css` – Farben und Schriften oben unter `:root`
 - `assets/js/main.js` – Animationen (GSAP, ScrollTrigger, Lenis), Menü, Akkordeon, Formular
 - `assets/img/` – Favicon, Vorschaubild für geteilte Links (`og-image.png`), das `&` als SVG
+- `en/` – englische Fassung: `index.html`, `legal-notice.html`, `privacy.html` (Übersetzungen, die deutsche Fassung ist maßgeblich). Texte im Skript (Mini-Websites, Formular-Meldungen) stehen in `main.js` unter `T` und `SCENES_EN`.
 
 ## Platzhalter (alle gelb/lila markiert, Suche nach `[` oder `PLATZHALTER`)
 
@@ -39,7 +40,9 @@ Für die Vorschau gilt vorübergehend:
 - `og:url` und `og:image` zeigen auf die GitHub-Adresse.
 - `404.html` nutzt Pfade mit `/jh-webdesign/`.
 
-Beim echten Start mit eigener Domain: `noindex` entfernen, `og:`-Tags auf jh-webdesign.de und die Pfade in `404.html` auf `/` zurückstellen.
+Beim echten Start mit eigener Domain: `noindex` entfernen, `og:`-Tags und `hreflang`-Links (DE und EN) auf jh-webdesign.de und die Pfade in `404.html` auf `/` zurückstellen.
+
+Wichtig: Änderungen an Texten immer in beiden Sprachen machen (`index.html` und `en/index.html`, Impressum/Legal notice, Datenschutz/Privacy).
 
 ## Vor dem Livegang
 
@@ -55,3 +58,10 @@ Fotos in `assets/img/hero/` (Mini-Websites im Hero), alle von Unsplash unter der
 - `cafe.jpg`: https://unsplash.com/de/fotos/mann-der-kaffee-macht-QfTpbOey94s
 - `praxis.jpg`: https://unsplash.com/de/fotos/arztberatung-die-einen-patienten-in-einer-praxis-konsultiert-MJmsLpeHPfg
 - `handwerk.jpg`: https://unsplash.com/de/fotos/person-markiert-holztafel-mit-bleistift-GfYA6q5ESLI
+
+Hintergrund-Clips in `assets/video/` (auf 8 Sekunden gekürzt und komprimiert), alle von Pexels unter der [Pexels-Lizenz](https://www.pexels.com/de-de/lizenz/): kostenlos, auch geschäftlich, ohne Namensnennung.
+
+- `code.mp4`: https://www.pexels.com/de-de/video/hande-laptop-tippen-bildschirm-13522169/
+- `cafe.mp4`: https://www.pexels.com/de-de/video/frisch-gebruhter-kaffee-wird-in-eine-tasse-gegossen-36841916/
+- `praxis.mp4`: https://www.pexels.com/de-de/video/frau-schreiben-arzt-gesundheit-4352136/
+- `handwerk.mp4`: https://www.pexels.com/de-de/video/handwerker-bearbeitet-holz-in-der-werkstatt-35323777/

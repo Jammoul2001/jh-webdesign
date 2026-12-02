@@ -217,6 +217,55 @@ mark.ph-text {
   text-decoration: none;
 }
 
+/* Logo in Einzelteilen (für die Animation) */
+.logo { position: relative; display: inline-flex; align-items: baseline; }
+.logo__j, .logo__amp, .logo__h { display: inline-block; }
+.logo__amp {
+  margin: 0 0.02em;
+  padding-right: 0.04em;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.logo__spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.2em;
+  height: 2.2em;
+  margin: -1.1em 0 0 -1.1em;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(233, 184, 255, 0.7) 22%, rgba(143, 124, 255, 0.35) 45%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+.logo__dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.intro .site-header .logo > span { visibility: hidden; }
+
+/* Sprachumschalter */
+.lang-switch {
+  padding: 0.4rem 0.65rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.72);
+  text-decoration: none;
+  border-radius: 0.5rem;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+@media (hover: hover) { .lang-switch:hover { color: var(--white); background: rgba(255, 255, 255, 0.08); } }
+@media (max-width: 880px) { .lang-switch { margin-left: auto; } .site-header .menu-toggle { margin-left: 0.25rem; } }
+
 .nav { flex: 1; display: flex; justify-content: center; }
 .nav__list { display: flex; gap: clamp(1.5rem, 3.2vw, 3.5rem); }
 .nav__list a {
@@ -292,6 +341,41 @@ mark.ph-text {
   overflow: hidden;
   isolation: isolate;
 }
+/* Hintergrund-Clips */
+.hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  overflow: hidden;
+  background: #000;
+}
+.hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  filter: saturate(0.85) contrast(1.05);
+  transition: opacity 1.4s ease;
+}
+.hero__video.is-active { opacity: 1; }
+/* helle Clips stärker abdunkeln, damit die Überschrift gut lesbar bleibt */
+.hero__video[data-clip="praxis"] { filter: saturate(0.8) brightness(0.6) contrast(1.05); }
+.hero__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.72) 42%, rgba(0, 0, 0, 0.5) 72%, rgba(0, 0, 0, 0.62) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0) 68%, #000 100%);
+}
+@media (max-width: 960px) {
+  .hero__media::after {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.45) 38%, rgba(0, 0, 0, 0.86) 66%, #000 100%);
+  }
+}
+
 .hero__glow {
   position: absolute;
   z-index: -2;
@@ -309,13 +393,13 @@ mark.ph-text {
 }
 .hero__inner {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
   align-items: center;
   gap: clamp(2rem, 4vw, 4.5rem);
 }
 .hero__content { position: relative; z-index: 1; }
 .hero__title {
-  font-size: clamp(2.75rem, 1rem + 4.6vw, 5.75rem);
+  font-size: clamp(2.75rem, 1rem + 4.3vw, 5rem);
   font-weight: 500;
   line-height: 1.04;
   letter-spacing: -0.035em;
