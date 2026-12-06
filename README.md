@@ -35,12 +35,11 @@ Dann http://127.0.0.1:5180/ öffnen. `serve.py` verbietet dem Browser das Zwisch
 
 ## Vorschau auf GitHub Pages
 
-Die Seite ist als Vorschau online: https://jammoul2001.github.io/jh-webdesign/
+Die Seite ist als Vorschau online: https://jh-develop.de/ (vorher https://jammoul2001.github.io/jh-webdesign/, leitet weiter)
 
 Für die Vorschau gilt vorübergehend:
 - `index.html` hat `noindex, nofollow`, damit Suchmaschinen die halbfertige Seite nicht aufnehmen.
-- `og:url` und `og:image` zeigen auf die GitHub-Adresse.
-- `404.html` nutzt Pfade mit `/jh-webdesign/`.
+- Die Datei `CNAME` enthält die eigene Domain jh-develop.de.
 
 Beim echten Start mit eigener Domain: `noindex` entfernen, `og:`-Tags und `hreflang`-Links (DE und EN) auf jh-develop.de und die Pfade in `404.html` auf `/` zurückstellen.
 
