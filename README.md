@@ -23,10 +23,12 @@ Dann http://127.0.0.1:5180/ öffnen. `serve.py` verbietet dem Browser das Zwisch
 - [x] Projekt Empire Jewelry mit Screenshot und Link (weitere Projekte folgen)
 - [x] Team: kompakt im Über-uns-Bereich (Namen, B.Eng., Maschinenbau, Kenntnisse)
 - [ ] optional: kleine runde Fotos statt der Initialen J und H
-- [x] Kontakt-E-Mail: kontakt@jh-webdesign.de (funktioniert erst, wenn Domain und Postfach gebucht sind)
+- [x] Kontakt-E-Mail: kontakt@jh-develop.de (Postfach bei IONOS, Mail Basic)
 - [x] Telefonnummer
 - [ ] Formspree-ID eintragen: in `index.html` und `en/index.html` `DEINE-FORM-ID` ersetzen (Senden, Meldungen und Spam-Schutz sind fertig)
-- [ ] Domain jh-webdesign.de buchen (steht schon in den `og:`-Tags)
+- [x] Domain jh-develop.de gebucht (IONOS)
+- [ ] Domain mit GitHub Pages verbinden (DNS bei IONOS, eigene Domain im Repo)
+- [ ] Auftragsverarbeitungsvertrag (AVV) im IONOS-Kundenbereich abschließen
 - [x] Impressum mit Namen und Kontakt, Datenschutzerklärung als Entwurf (vor Livegang prüfen lassen)
 - [ ] Impressum/Datenschutz: Anschrift (Straße, Hausnummer, PLZ, Ort), Rechtsform, ggf. USt-IdNr.
 - [ ] Datenschutz: E-Mail-Anbieter eintragen, sobald gebucht
@@ -40,7 +42,7 @@ Für die Vorschau gilt vorübergehend:
 - `og:url` und `og:image` zeigen auf die GitHub-Adresse.
 - `404.html` nutzt Pfade mit `/jh-webdesign/`.
 
-Beim echten Start mit eigener Domain: `noindex` entfernen, `og:`-Tags und `hreflang`-Links (DE und EN) auf jh-webdesign.de und die Pfade in `404.html` auf `/` zurückstellen.
+Beim echten Start mit eigener Domain: `noindex` entfernen, `og:`-Tags und `hreflang`-Links (DE und EN) auf jh-develop.de und die Pfade in `404.html` auf `/` zurückstellen.
 
 Wichtig: Änderungen an Texten immer in beiden Sprachen machen (`index.html` und `en/index.html`, Impressum/Legal notice, Datenschutz/Privacy).
 
