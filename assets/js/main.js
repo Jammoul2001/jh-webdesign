@@ -16,6 +16,9 @@
       errMsg: 'Bitte schreiben Sie kurz, worum es geht.',
       errPrivacy: 'Bitte bestätigen Sie, dass Sie die Datenschutzerklärung gelesen haben.',
       demo: 'Hinweis: Das Formular ist noch nicht angebunden. Ihre Anfrage wurde nicht gesendet.',
+      sending: 'Wird gesendet …',
+      sent: 'Danke! Ihre Anfrage ist bei uns angekommen. Wir melden uns persönlich bei Ihnen.',
+      failed: 'Das Senden hat leider nicht geklappt. Bitte versuchen Sie es noch einmal oder rufen Sie uns an: +49 176 83512977.',
     },
     en: {
       menuOpen: 'Open menu',
@@ -26,6 +29,9 @@
       errMsg: 'Please tell us briefly what it is about.',
       errPrivacy: 'Please confirm that you have read the privacy policy.',
       demo: 'Note: The form is not connected yet. Your request was not sent.',
+      sending: 'Sending …',
+      sent: 'Thank you! Your request has reached us. We will get back to you personally.',
+      failed: 'Sending failed. Please try again or give us a call: +49 176 83512977.',
     },
   }[LANG];
   const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -82,6 +88,37 @@
   menuToggle && menuToggle.addEventListener('click', () => (menuOpen ? closeMenu() : openMenu()));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(true); });
   window.matchMedia('(min-width: 881px)').addEventListener('change', (e) => { if (e.matches) closeMenu(); });
+
+  /* ---------- Schnellkontakt: WhatsApp und Anrufen ---------- */
+  const quick = document.querySelector('[data-quick]');
+  const quickToggle = document.querySelector('[data-quick-toggle]');
+  let quickOpen = false;
+  function setQuick(open) {
+    if (!quick) return;
+    quickOpen = open;
+    quick.classList.toggle('is-open', open);
+    quickToggle.setAttribute('aria-expanded', String(open));
+  }
+  if (quick && quickToggle) {
+    let pastHero = false, inContact = false;
+    const updateQuick = () => {
+      const show = pastHero && !inContact && !menuOpen;
+      quick.classList.toggle('is-visible', show);
+      if (!show) setQuick(false);
+    };
+    quickToggle.addEventListener('click', () => setQuick(!quickOpen));
+    document.addEventListener('click', (e) => { if (quickOpen && !quick.contains(e.target)) setQuick(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && quickOpen) { setQuick(false); quickToggle.focus(); } });
+    quick.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setQuick(false)));
+    const contact = document.querySelector('.contact');
+    if ('IntersectionObserver' in window) {
+      if (hero) new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting || e.intersectionRatio < 0.4; updateQuick(); }, { threshold: [0, 0.4] }).observe(hero);
+      if (contact) new IntersectionObserver(([e]) => { inContact = e.isIntersecting; updateQuick(); }, { threshold: 0.15 }).observe(contact);
+    } else {
+      pastHero = true; updateQuick();
+    }
+    if (menuToggle) menuToggle.addEventListener('click', () => setTimeout(updateQuick, 0));
+  }
 
   /* ---------- Über uns: klappt erst beim Klick auf ---------- */
   const about = document.querySelector('[data-about]');
@@ -176,17 +213,47 @@
       });
       el.addEventListener('change', () => { el.dataset.touched = '1'; if (el.type === 'checkbox') check(el); });
     });
-    form.addEventListener('submit', (e) => {
+    const submitBtn = form.querySelector('[type="submit"]');
+    const submitLabel = submitBtn.textContent;
+    const setStatus = (text, kind) => {
+      status.textContent = text;
+      status.classList.toggle('is-success', kind === 'success');
+      status.classList.toggle('is-error', kind === 'error');
+    };
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      status.textContent = '';
+      setStatus('');
       const results = fields.map(check);
       const firstInvalid = fields[results.indexOf(false)];
       if (firstInvalid) { firstInvalid.focus(); return; }
-      if (form.hasAttribute('data-demo')) {
-        status.textContent = T.demo;
+
+      // Noch keine Formspree-ID eingetragen: nichts senden, ehrlich Bescheid geben
+      const endpoint = form.getAttribute('action') || '';
+      if (!/^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+$/.test(endpoint) || endpoint.includes('DEINE-FORM-ID')) {
+        setStatus(T.demo, 'error');
         return;
       }
-      form.submit();
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = T.sending;
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        if (res.ok) {
+          form.reset();
+          fields.forEach((el) => { el.removeAttribute('aria-invalid'); delete el.dataset.touched; });
+          setStatus(T.sent, 'success');
+        } else {
+          const data = await res.json().catch(() => ({}));
+          const detail = Array.isArray(data.errors) ? data.errors.map((x) => x.message).filter(Boolean).join(' ') : '';
+          setStatus(detail ? `${T.failed} (${detail})` : T.failed, 'error');
+        }
+      } catch (err) {
+        setStatus(T.failed, 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = submitLabel;
+      }
     });
   }
 

@@ -25,7 +25,7 @@ Dann http://127.0.0.1:5180/ öffnen. `serve.py` verbietet dem Browser das Zwisch
 - [ ] optional: kleine runde Fotos statt der Initialen J und H
 - [x] Kontakt-E-Mail: kontakt@jh-webdesign.de (funktioniert erst, wenn Domain und Postfach gebucht sind)
 - [x] Telefonnummer
-- [ ] Formular an einen Dienst anbinden (z. B. Formspree), dann `data-demo` entfernen
+- [ ] Formspree-ID eintragen: in `index.html` und `en/index.html` `DEINE-FORM-ID` ersetzen (Senden, Meldungen und Spam-Schutz sind fertig)
 - [ ] Domain jh-webdesign.de buchen (steht schon in den `og:`-Tags)
 - [x] Impressum mit Namen und Kontakt, Datenschutzerklärung als Entwurf (vor Livegang prüfen lassen)
 - [ ] Impressum/Datenschutz: Anschrift (Straße, Hausnummer, PLZ, Ort), Rechtsform, ggf. USt-IdNr.

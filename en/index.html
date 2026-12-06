@@ -244,11 +244,18 @@
           <dl class="contact__direct">
             <div><dt>Email</dt><dd><a href="mailto:kontakt@jh-webdesign.de">kontakt@jh-webdesign.de</a></dd></div>
             <div><dt>Phone</dt><dd><a href="tel:+4917683512977">+49 176 83512977</a></dd></div>
+            <div><dt>WhatsApp</dt><dd><a href="https://wa.me/4917683512977?text=Hi%20J%26H%2C%20I%27m%20interested%20in%20a%20website." target="_blank" rel="noopener">Send a message</a></dd></div>
           </dl>
         </div>
 
-        <!-- PLATZHALTER: action auf Formular-Dienst setzen (z. B. Formspree) und data-demo entfernen -->
-        <form class="form" action="#" method="post" novalidate data-form data-demo>
+        <!-- Kontaktformular über Formspree: DEINE-FORM-ID durch die ID aus dem Formspree-Konto ersetzen (in index.html UND en/index.html) -->
+        <form class="form" action="https://formspree.io/f/DEINE-FORM-ID" method="post" novalidate data-form>
+          <input type="hidden" name="_subject" value="New enquiry via the J&amp;H website (English)">
+          <!-- Spam-Schutz: Menschen sehen dieses Feld nicht, Bots füllen es aus -->
+          <div class="form__hp" aria-hidden="true">
+            <label for="f-gotcha">Leave this empty</label>
+            <input id="f-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off">
+          </div>
           <div class="field">
             <label for="f-name">Name</label>
             <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-err">
@@ -269,7 +276,7 @@
             <p class="field__error" id="f-msg-err" data-error-for="f-msg"></p>
           </div>
           <div class="field field--check">
-            <input id="f-privacy" name="privacy" type="checkbox" required aria-describedby="f-privacy-err">
+            <input id="f-privacy" name="privacy" type="checkbox" value="yes" required aria-describedby="f-privacy-err">
             <label for="f-privacy">I have read the <a href="privacy.html">privacy policy</a> and agree that my details will be stored to process my request.</label>
             <p class="field__error" id="f-privacy-err" data-error-for="f-privacy"></p>
           </div>
@@ -314,6 +321,17 @@
       </ul>
     </div>
   </footer>
+
+  <!-- Schnellkontakt: WhatsApp und Anrufen (erscheint nach dem Hero, verschwindet im Kontaktbereich) -->
+  <div class="quick" data-quick>
+    <div class="quick__menu" id="quick-menu" data-quick-menu>
+      <a class="quick__item quick__item--wa" href="https://wa.me/4917683512977?text=Hi%20J%26H%2C%20I%27m%20interested%20in%20a%20website." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.6A8 8 0 0 1 8.3 18.7L4 20l1.4-4.1A8 8 0 1 1 20 11.6z"/><path d="M9.2 8.6c.2-.4.5-.4.7-.4h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.4 1.9 2.5 2.5l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .2 0 .5-.4.7-.5.3-1.2.5-1.9.3-2.4-.6-4.4-2.6-5-5-.2-.7 0-1.4.3-1.9z"/></svg><span>WhatsApp</span></a>
+      <a class="quick__item" href="tel:+4917683512977"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h3l1.6 4.2-2 1.3a11 11 0 0 0 6.4 6.4l1.3-2 4.2 1.6v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 5.7a2 2 0 0 1 2-2.2z"/></svg><span>Call us</span></a>
+    </div>
+    <button class="quick__toggle" type="button" aria-expanded="false" aria-controls="quick-menu" aria-label="Quick contact" data-quick-toggle>
+      <svg class="quick__icon quick__icon--open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><svg class="quick__icon quick__icon--close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
 
   <script src="../assets/vendor/gsap.min.js" defer></script>
   <script src="../assets/vendor/ScrollTrigger.min.js" defer></script>
