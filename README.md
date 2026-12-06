@@ -1,4 +1,4 @@
-# Jammoul & Hosek – Website
+# JH Develop – Website
 
 Statische Seite (HTML, CSS, JS). Alle Schriften und Bibliotheken liegen lokal in `assets/`, es werden keine Google Fonts und keine CDNs geladen.
 
@@ -30,18 +30,18 @@ Dann http://127.0.0.1:5180/ öffnen. `serve.py` verbietet dem Browser das Zwisch
 - [ ] Domain mit GitHub Pages verbinden (DNS bei IONOS, eigene Domain im Repo)
 - [ ] Auftragsverarbeitungsvertrag (AVV) im IONOS-Kundenbereich abschließen
 - [x] Impressum mit Namen und Kontakt, Datenschutzerklärung als Entwurf (vor Livegang prüfen lassen)
-- [ ] Impressum/Datenschutz: Anschrift (Straße, Hausnummer, PLZ, Ort), Rechtsform, ggf. USt-IdNr.
+- [x] Impressum/Datenschutz: JH Develop GbR, Goerdelerweg 58, 73732 Esslingen am Neckar
+- [ ] Gewerbe anmelden, danach ggf. USt-IdNr./Wirtschafts-ID im Impressum ergänzen
 - [ ] Datenschutz: E-Mail-Anbieter eintragen, sobald gebucht
 
-## Vorschau auf GitHub Pages
+## Online
 
-Die Seite ist als Vorschau online: https://jh-develop.de/ (vorher https://jammoul2001.github.io/jh-webdesign/, leitet weiter)
+Die Seite läuft auf https://jh-develop.de/ (GitHub Pages, eigene Domain über die Datei `CNAME`, DNS bei IONOS).
+Der alte Link https://jammoul2001.github.io/jh-webdesign/ leitet weiter.
 
-Für die Vorschau gilt vorübergehend:
-- `index.html` hat `noindex, nofollow`, damit Suchmaschinen die halbfertige Seite nicht aufnehmen.
-- Die Datei `CNAME` enthält die eigene Domain jh-develop.de.
-
-Beim echten Start mit eigener Domain: `noindex` entfernen, `og:`-Tags und `hreflang`-Links (DE und EN) auf jh-develop.de und die Pfade in `404.html` auf `/` zurückstellen.
+- Startseiten (DE und EN) dürfen von Suchmaschinen aufgenommen werden; `robots.txt` und `sitemap.xml` liegen im Hauptordner.
+- Impressum, Datenschutz und 404 haben bewusst `noindex`.
+- Bei neuen Seiten: in `sitemap.xml` eintragen und `lastmod` aktualisieren.
 
 Wichtig: Änderungen an Texten immer in beiden Sprachen machen (`index.html` und `en/index.html`, Impressum/Legal notice, Datenschutz/Privacy).
 
