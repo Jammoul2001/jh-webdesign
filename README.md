@@ -25,7 +25,7 @@ Dann http://127.0.0.1:5180/ öffnen. `serve.py` verbietet dem Browser das Zwisch
 - [ ] optional: kleine runde Fotos statt der Initialen J und H
 - [x] Kontakt-E-Mail: kontakt@jh-develop.de (Postfach bei IONOS, Mail Basic)
 - [x] Telefonnummer
-- [ ] Formspree-ID eintragen: in `index.html` und `en/index.html` `DEINE-FORM-ID` ersetzen (Senden, Meldungen und Spam-Schutz sind fertig)
+- [x] Kontaktformular über Formspree angebunden (Formular „J&H Website“, ID xljnezdw, Anfragen an kontakt@jh-develop.de)
 - [x] Domain jh-develop.de gebucht (IONOS)
 - [ ] Domain mit GitHub Pages verbinden (DNS bei IONOS, eigene Domain im Repo)
 - [ ] Auftragsverarbeitungsvertrag (AVV) im IONOS-Kundenbereich abschließen
