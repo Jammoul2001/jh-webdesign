@@ -21,8 +21,8 @@ Dann http://127.0.0.1:5180/ öffnen. `serve.py` verbietet dem Browser das Zwisch
 ## Platzhalter (alle gelb/lila markiert, Suche nach `[` oder `PLATZHALTER`)
 
 - [x] Projekt Empire Jewelry mit Screenshot und Link (weitere Projekte folgen)
-- [x] Team: Namen, Berufe, Kenntnisse
-- [ ] Team-Fotos
+- [x] Team: kompakt im Über-uns-Bereich (Namen, B.Eng., Maschinenbau, Kenntnisse)
+- [ ] optional: kleine runde Fotos statt der Initialen J und H
 - [x] Kontakt-E-Mail: kontakt@jh-webdesign.de (funktioniert erst, wenn Domain und Postfach gebucht sind)
 - [x] Telefonnummer
 - [ ] Formular an einen Dienst anbinden (z. B. Formspree), dann `data-demo` entfernen

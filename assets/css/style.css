@@ -608,6 +608,41 @@ mark.ph-text {
 }
 .statement__text .word { display: inline; }
 
+/* Team, kompakt im Über-uns-Bereich */
+.about-team {
+  max-width: 44rem;
+  margin: clamp(3.5rem, 7vw, 5.5rem) auto 0;
+  text-align: center;
+}
+.about-team__title {
+  font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.about-team p { margin-top: 0.9rem; font-size: 1.0625rem; line-height: 1.6; color: var(--grey); }
+.about-team__people {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem 2.5rem;
+  margin-top: 1.75rem;
+}
+.about-team__people li { display: flex; align-items: center; gap: 0.85rem; text-align: left; }
+.about-team__initial {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-weight: 600;
+  color: var(--white);
+  background: var(--grad);
+  border-radius: 50%;
+}
+.about-team__people strong { display: block; font-weight: 500; }
+.about-team__skills { display: block; font-size: 0.875rem; color: var(--grey); }
+@media (max-width: 560px) { .about-team__people { display: grid; justify-content: center; } }
+
 /* ---------- Sektionen ---------- */
 .section { padding-block: clamp(6rem, 12vw, 10rem); }
 .section--light { background: var(--white); color: var(--black); }
@@ -903,48 +938,65 @@ mark.ph-text {
   .work-card__bar .pill { padding-inline: 1.25rem; min-height: 2.75rem; font-size: 0.9375rem; }
 }
 
-/* ---------- Team ---------- */
-.team__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.25rem, 3vw, 2.5rem);
-  max-width: 1040px;
-  margin: clamp(3rem, 6vw, 5rem) auto 0;
+/* ---------- Über uns: ganz unten, klappt beim Klick auf ---------- */
+.about { padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+.about__heading { margin: 0; font-size: inherit; font-weight: inherit; letter-spacing: normal; line-height: inherit; }
+.about__toggle {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+  padding: 2rem 0;
+  color: var(--white);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line-dark);
+  cursor: pointer;
 }
-.person__photo {
+.about__text { display: grid; gap: 0.3rem; }
+.about__label { font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
+.about__question { font-size: 1.0625rem; color: var(--grey); }
+.about__icon {
   position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 4.4;
-  background: var(--black);
-  border-radius: 2rem;
-  overflow: hidden;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-left: auto;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.5);
+  transition: rotate 0.45s var(--ease-out), background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 }
-.person__initial {
-  font-size: clamp(7rem, 16vw, 13rem);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  background: var(--grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.about__icon::before,
+.about__icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1rem;
+  height: 1.5px;
+  background: currentColor;
+  translate: -50% -50%;
 }
-.person figcaption { display: grid; gap: 0.4rem; margin-top: 1.5rem; }
-.person h3 { font-size: clamp(1.5rem, 1.2rem + 0.8vw, 2rem); }
-.person__role { color: var(--blue); font-weight: 500; }
-.skills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
-.skills li {
-  padding: 0.35rem 0.9rem;
-  font-size: 0.9375rem;
-  line-height: 1.3;
-  color: var(--black);
-  background: #f3f3f3;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 999px;
-}
+.about__icon::after { rotate: 90deg; }
+.about.is-open .about__icon { rotate: 135deg; color: var(--black); background: var(--white); box-shadow: none; }
+@media (hover: hover) { .about__toggle:hover .about__icon { box-shadow: inset 0 0 0 1.5px var(--white); } }
 
-@media (max-width: 680px) { .team__grid { grid-template-columns: 1fr; } }
+.about__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.55s var(--ease-out), visibility 0s linear 0.55s;
+}
+.about.is-open .about__panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 0.55s var(--ease-out), visibility 0s;
+}
+.about__inner { overflow: hidden; }
+.about.is-instant .about__panel { transition: none; }
+.about .about-team { max-width: 46rem; margin: 0; padding: 0.25rem 0 2.5rem; text-align: left; }
+.about .about-team__people { justify-content: flex-start; }
 
 /* ---------- Kontakt ---------- */
 .contact__layout {

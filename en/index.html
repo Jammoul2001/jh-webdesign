@@ -115,8 +115,8 @@
       </div>
     </section>
 
-    <!-- ÜBER UNS: Text leuchtet beim Scrollen auf -->
-    <section class="statement" id="about" aria-label="About us">
+    <!-- STUDIO: Text leuchtet beim Scrollen auf -->
+    <section class="statement" id="studio" aria-label="The studio">
       <div class="container">
         <p class="statement__text" data-reveal-words>We are a small web design studio from Stuttgart. We design and build websites for businesses, practices and freelancers.</p>
       </div>
@@ -235,44 +235,6 @@
       </div>
     </section>
 
-    <!-- TEAM -->
-    <section class="section section--light team" id="team" aria-labelledby="team-title">
-      <div class="container">
-        <div class="section-intro section-intro--center">
-          <h2 id="team-title">Two people, no <em>detours</em>.</h2>
-          <p>We come from automotive engineering and bring experience in software and cybersecurity. With us, you talk directly to the people who design and build your website.</p>
-        </div>
-        <div class="team__grid">
-          <figure class="person">
-            <div class="person__photo" role="img" aria-label="Placeholder for a photo of Jammoul">
-              <span class="person__initial" aria-hidden="true">J</span>
-              <span class="ph-tag">Placeholder: photo</span>
-            </div>
-            <figcaption>
-              <h3>Jammoul, B.Eng.</h3>
-              <p class="person__role">Automotive Engineering</p>
-              <ul class="skills" aria-label="Skills">
-                <li>Python</li><li>Java</li><li>MATLAB</li><li>Software</li><li>Cybersecurity</li>
-              </ul>
-            </figcaption>
-          </figure>
-          <figure class="person">
-            <div class="person__photo" role="img" aria-label="Placeholder for a photo of Hosek">
-              <span class="person__initial" aria-hidden="true">H</span>
-              <span class="ph-tag">Placeholder: photo</span>
-            </div>
-            <figcaption>
-              <h3>Hosek, B.Eng.</h3>
-              <p class="person__role">Vehicle Systems</p>
-              <ul class="skills" aria-label="Skills">
-                <li>JavaScript</li><li>CSS</li><li>MATLAB</li><li>Software</li><li>Cybersecurity</li>
-              </ul>
-            </figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
     <!-- KONTAKT -->
     <section class="section contact" id="contact" aria-labelledby="contact-title">
       <div class="container contact__layout">
@@ -314,6 +276,30 @@
           <button class="pill pill--solid pill--submit" type="submit" data-magnetic>Send request</button>
           <p class="form__status" role="status" aria-live="polite" data-form-status></p>
         </form>
+      </div>
+    </section>
+
+    <!-- ÜBER UNS: ganz unten, klappt erst beim Klick auf -->
+    <section class="about" id="about" data-about>
+      <div class="container">
+        <h2 class="about__heading">
+          <button class="about__toggle" id="about-toggle" type="button" aria-expanded="false" aria-controls="about-panel" data-about-toggle>
+            <span class="about__text"><span class="about__label">About us</span><span class="about__question">Who is behind J&amp;H?</span></span>
+            <span class="about__icon" aria-hidden="true"></span>
+          </button>
+        </h2>
+        <div class="about__panel" id="about-panel" role="region" aria-labelledby="about-toggle">
+          <div class="about__inner">
+              <div class="about-team">
+                <h3 class="about-team__title">Two people, no <em>detours</em>.</h3>
+                <p>Behind J&amp;H are Jammoul and Hosek. Both studied mechanical engineering and bring experience in software and cybersecurity. With us, you talk directly to the people who design and build your website.</p>
+                <ul class="about-team__people">
+                  <li><span class="about-team__initial" aria-hidden="true">J</span><span><strong>Jammoul, B.Eng.</strong><span class="about-team__skills">Python, Java, MATLAB</span></span></li>
+                  <li><span class="about-team__initial" aria-hidden="true">H</span><span><strong>Hosek, B.Eng.</strong><span class="about-team__skills">JavaScript, CSS, MATLAB</span></span></li>
+                </ul>
+              </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>

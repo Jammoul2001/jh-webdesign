@@ -83,6 +83,24 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(true); });
   window.matchMedia('(min-width: 881px)').addEventListener('change', (e) => { if (e.matches) closeMenu(); });
 
+  /* ---------- Über uns: klappt erst beim Klick auf ---------- */
+  const about = document.querySelector('[data-about]');
+  const aboutToggle = document.querySelector('[data-about-toggle]');
+  let aboutTimer;
+  function setAbout(open) {
+    if (!about || !aboutToggle) return;
+    aboutToggle.setAttribute('aria-expanded', String(open));
+    about.classList.toggle('is-open', open);
+    if (hasGsap) {
+      clearTimeout(aboutTimer);
+      aboutTimer = setTimeout(() => ScrollTrigger.refresh(), 600);
+    }
+  }
+  if (aboutToggle) {
+    aboutToggle.addEventListener('click', () => setAbout(aboutToggle.getAttribute('aria-expanded') !== 'true'));
+    if (location.hash === '#' + about.id) setAbout(true);
+  }
+
   /* ---------- Anker-Links ---------- */
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a[href^="#"]');
@@ -93,7 +111,17 @@
     if (!target) return;
     e.preventDefault();
     closeMenu();
+    const isAbout = target.hasAttribute('data-about');
+    if (isAbout) {
+      // sofort ganz aufklappen, damit das Scrollziel schon stimmt
+      about.classList.add('is-instant');
+      setAbout(true);
+      void about.offsetHeight;
+      if (lenis) lenis.resize();
+      setTimeout(() => about.classList.remove('is-instant'), 50);
+    }
     const focusTarget = () => {
+      if (isAbout && aboutToggle) { aboutToggle.focus({ preventScroll: true }); return; }
       if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
       target.focus({ preventScroll: true });
     };
