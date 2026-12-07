@@ -61,8 +61,32 @@
   </header>
 
   <main id="content">
+    <!-- WELCOME: fog video, the lettering is part of the video (clip: Pexels, tinted with tools/willkommen-video.py) -->
+    <section class="welcome" id="top" aria-label="Welcome to J&amp;H" data-welcome>
+      <div class="welcome__bg" aria-hidden="true" data-welcome-bg>
+        <picture class="welcome__still">
+          <source media="(max-aspect-ratio: 3/4)" srcset="../assets/video/welcome-mobil.jpg" width="720" height="1280">
+          <img src="../assets/video/welcome.jpg" width="1600" height="900" alt="" fetchpriority="high">
+        </picture>
+        <video class="welcome__video" muted loop playsinline preload="none" data-welcome-video>
+          <source media="(max-aspect-ratio: 3/4)" src="../assets/video/welcome-mobil.webm" type="video/webm">
+          <source media="(max-aspect-ratio: 3/4)" src="../assets/video/welcome-mobil.mp4" type="video/mp4">
+          <source src="../assets/video/welcome.webm" type="video/webm">
+          <source src="../assets/video/welcome.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="welcome__shade" aria-hidden="true" data-welcome-shade></div>
+      <p class="sr-only">Welcome to J&amp;H</p>
+      <!-- dark clouds, rise when scrolling down -->
+      <div class="welcome__clouds" aria-hidden="true">
+        <img class="welcome__cloud welcome__cloud--1" src="../assets/img/welcome/wolke-1.webp" width="1400" height="772" alt="" decoding="async" data-welcome-cloud="0.55">
+        <img class="welcome__cloud welcome__cloud--2" src="../assets/img/welcome/wolke-2.webp" width="1100" height="471" alt="" decoding="async" data-welcome-cloud="0.3">
+        <img class="welcome__cloud welcome__cloud--3" src="../assets/img/welcome/wolke-3.webp" width="1100" height="557" alt="" decoding="async" data-welcome-cloud="0.75">
+      </div>
+    </section>
+
     <!-- HERO -->
-    <section class="hero" id="top" data-hero>
+    <section class="hero" id="start" data-hero>
       <!-- Hintergrund-Clips (Pexels), wechseln passend zum Editor -->
       <div class="hero__media" aria-hidden="true" data-hero-media>
         <video class="hero__video" data-clip="code" muted playsinline loop preload="none" poster="../assets/video/code.jpg" src="../assets/video/code.mp4"></video>

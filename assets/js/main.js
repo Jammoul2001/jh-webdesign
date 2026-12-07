@@ -112,7 +112,8 @@
     quick.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setQuick(false)));
     const contact = document.querySelector('.contact');
     if ('IntersectionObserver' in window) {
-      if (hero) new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting || e.intersectionRatio < 0.4; updateQuick(); }, { threshold: [0, 0.4] }).observe(hero);
+      // erst NACH dem Hero zeigen (nicht schon auf der Willkommens-Szene davor)
+      if (hero) new IntersectionObserver(([e]) => { pastHero = (!e.isIntersecting || e.intersectionRatio < 0.4) && e.boundingClientRect.top < 0; updateQuick(); }, { threshold: [0, 0.4] }).observe(hero);
       if (contact) new IntersectionObserver(([e]) => { inContact = e.isIntersecting; updateQuick(); }, { threshold: 0.15 }).observe(contact);
     } else {
       pastHero = true; updateQuick();
@@ -577,6 +578,23 @@
   const mediaEl = document.querySelector('[data-hero-media]');
   const heroMedia = mediaEl ? createHeroMedia(mediaEl) : null;
 
+  /* ---- Willkommen: Nebel-Video (läuft nur sichtbar und ohne „Bewegung reduzieren“) ---- */
+  const welcome = document.querySelector('[data-welcome]');
+  const welcomeVideo = welcome && welcome.querySelector('[data-welcome-video]');
+  if (welcomeVideo) {
+    let welcomeVisible = true;
+    const syncWelcome = () => {
+      if (reduceMQ.matches || !welcomeVisible || document.hidden) { welcomeVideo.pause(); return; }
+      if (welcomeVideo.preload !== 'auto') { welcomeVideo.preload = 'auto'; welcomeVideo.load(); }
+      const p = welcomeVideo.play();
+      if (p) p.catch(() => {});
+    };
+    welcomeVideo.addEventListener('playing', () => welcome.classList.add('is-playing'), { once: true });
+    new IntersectionObserver(([e]) => { welcomeVisible = e.isIntersecting; syncWelcome(); }).observe(welcome);
+    document.addEventListener('visibilitychange', syncWelcome);
+    reduceMQ.addEventListener('change', syncWelcome);
+  }
+
   const deviceEl = document.querySelector('[data-device]');
   const codeSite = deviceEl ? createCodeSite(deviceEl, {
     // Während getippt wird: Laptop-Clip, nächster Clip lädt schon vor
@@ -614,12 +632,50 @@
     const glow = hero.querySelector('.hero__glow');
     const content = hero.querySelector('.hero__content');
 
-    gsap.timeline({ defaults: { ease: 'expo.out' } })
+    // Mit Willkommens-Szene davor startet der Hero erst, wenn man zu ihm scrollt
+    const heroIntro = gsap.timeline({ paused: !!welcome, defaults: { ease: 'expo.out' } })
       .set([lines, actions.children, deviceEl], { visibility: 'visible' }, 0)
       .from(glow, { opacity: 0, scale: 0.75, duration: 2.6, ease: 'power2.out' }, 0)
       .from(lines, { yPercent: 115, duration: 1.4, stagger: 0.1 }, 0.15)
       .from(deviceEl, { y: 60, autoAlpha: 0, scale: 0.94, duration: 1.6 }, 0.35)
       .from(actions.children, { y: 24, autoAlpha: 0, duration: 1, stagger: 0.1 }, 0.8);
+    cleanups.push(() => heroIntro.progress(1).kill());
+    let heroStarted = false;
+    const startHero = () => {
+      if (heroStarted) return;
+      heroStarted = true;
+      heroIntro.play();
+      if (heroMedia) gsap.from(mediaEl, { opacity: 0, duration: 2, ease: 'power2.out' });
+      if (codeSite) codeSite.start(450);
+    };
+
+    /* ---- Willkommen: Nebel-Video, beim Scrollen steigen dunkle Wolken auf ---- */
+    if (welcome) {
+      const wBg = welcome.querySelector('[data-welcome-bg]');
+      const wShade = welcome.querySelector('[data-welcome-shade]');
+      const wClouds = welcome.querySelectorAll('[data-welcome-cloud]');
+
+      // Eröffnung: aus dem Schwarz einblenden
+      const welcomeIn = gsap.from(wBg, { opacity: 0, duration: 1.8, ease: 'power2.out' });
+
+      // Video bleibt zurück und wird dunkel, die Wolken ziehen schneller nach oben als die Seite
+      const welcomeOut = gsap.timeline({
+        scrollTrigger: { trigger: welcome, start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true },
+      })
+        .to(wBg, { yPercent: 30, ease: 'none' }, 0)
+        .fromTo(wShade, { opacity: 0 }, { opacity: 0.6, ease: 'power1.in', immediateRender: false }, 0);
+      wClouds.forEach((c) => {
+        welcomeOut.to(c, { y: () => -window.innerHeight * parseFloat(c.dataset.welcomeCloud), ease: 'none' }, 0);
+      });
+
+      ScrollTrigger.create({ trigger: hero, start: 'top 70%', once: true, onEnter: () => startHero() });
+      cleanups.push(() => {
+        welcomeIn.progress(1).kill();
+        welcomeOut.scrollTrigger && welcomeOut.scrollTrigger.kill();
+        welcomeOut.kill();
+        gsap.set([wBg, wShade, ...wClouds], { clearProps: 'all' });
+      });
+    }
     /* ---- Logo: J und H prallen zusammen, das & springt heraus ---- */
     const logo = document.querySelector('[data-logo]');
     if (logo) {
@@ -683,13 +739,10 @@
 
     if (heroMedia) {
       heroMedia.enable(true);
-      gsap.from(mediaEl, { opacity: 0, duration: 2, ease: 'power2.out' });
       cleanups.push(() => { heroMedia.enable(false); heroMedia.showStill('cafe'); });
     }
-    if (codeSite) {
-      codeSite.start(450);
-      cleanups.push(() => codeSite.showStatic(0));
-    }
+    if (codeSite) cleanups.push(() => codeSite.showStatic(0));
+    if (!welcome) startHero();
 
     // beim Rausscrollen
     gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } })

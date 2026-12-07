@@ -11,7 +11,9 @@ Dann http://127.0.0.1:5180/ öffnen. `serve.py` verbietet dem Browser das Zwisch
 
 ## Aufbau
 
-- `index.html` – Startseite
+- `index.html` – Startseite. Ganz oben die Willkommens-Szene: ein nachtblaues Nebel-Video, in dem klein „WELCOME TO J&H“ steht und vom Nebel verdeckt wird. Beim Runterscrollen steigen dunkle Wolken auf, darunter kommt der Hero mit dem Kaffee-Clip. Der Hero startet seine Animation erst, wenn man zu ihm scrollt.
+- `assets/video/welcome*` – das Willkommens-Video (PC 16:9, Handy 9:16, je WebM + MP4 + Standbild), erzeugt mit `tools/willkommen-video.py`. Text oder Farben ändern: dort oben `TEXT`, `TEXT_FARBE`, `FARBEN`, dann neu rechnen (Aufruf steht oben im Skript).
+- `assets/img/welcome/` – dunkle Wolken für den Scroll-Übergang, erzeugt mit `tools/willkommen-bilder.py`
 - `impressum.html`, `datenschutz.html`, `404.html`
 - `assets/css/style.css` – Farben und Schriften oben unter `:root`
 - `assets/js/main.js` – Animationen (GSAP, ScrollTrigger, Lenis), Menü, Akkordeon, Formular
@@ -59,6 +61,11 @@ Fotos in `assets/img/hero/` (Mini-Websites im Hero), alle von Unsplash unter der
 - `cafe.jpg`: https://unsplash.com/de/fotos/mann-der-kaffee-macht-QfTpbOey94s
 - `praxis.jpg`: https://unsplash.com/de/fotos/arztberatung-die-einen-patienten-in-einer-praxis-konsultiert-MJmsLpeHPfg
 - `handwerk.jpg`: https://unsplash.com/de/fotos/person-markiert-holztafel-mit-bleistift-GfYA6q5ESLI
+
+Willkommens-Szene:
+
+- `assets/video/welcome.*`, `assets/video/welcome-mobil.*` (Video und Standbild, nachtblau eingefärbt, Schriftzug eingesetzt, Ende in den Anfang überblendet, mit `tools/willkommen-video.py`): Clip „A Drone Footage of a Foggy Mountain“ von Adrien JACTA, https://www.pexels.com/de-de/video/a-drone-footage-of-a-foggy-mountain-6630030/ (Pexels-Lizenz)
+- `assets/img/welcome/wolke-1.webp`, `wolke-2.webp`, `wolke-3.webp` (einzelne Wolken, Himmel ausgestanzt, nachtblau eingefärbt, mit `tools/willkommen-bilder.py`): Foto von @thesollers, https://unsplash.com/de/fotos/cumuluswolken-unter-blauem-himmel-15AMBS1gM2E (Unsplash-Lizenz)
 
 Hintergrund-Clips in `assets/video/` (auf 8 Sekunden gekürzt und komprimiert), alle von Pexels unter der [Pexels-Lizenz](https://www.pexels.com/de-de/lizenz/): kostenlos, auch geschäftlich, ohne Namensnennung.
 
