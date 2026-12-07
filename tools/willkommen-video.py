@@ -1,39 +1,38 @@
-"""Baut das Hintergrundvideo der Willkommens-Szene ("WELCOME TO J&H" im Nebel).
+"""Baut das Hintergrundvideo der Willkommens-Szene (Nebel am Berg, nachtblau).
 
 Quelle: Nebel-Clip von Pexels (siehe README, Bildquellen). Das Skript
 1. faerbt den Clip dunkel nachtblau ein (Verlaufskarte auf die Helligkeit),
-2. setzt den Schriftzug in DM Sans hinein, dichter Nebel verdeckt ihn dabei,
-3. blendet das Ende in den Anfang (nahtlose Schleife),
-4. schreibt WebM (VP9) und MP4 (H.264) fuer PC (16:9) und Handy (9:16) plus Standbilder.
+2. blendet das Ende in den Anfang (nahtlose Schleife),
+3. schreibt WebM (VP9) und MP4 (H.264) fuer PC (Full HD) und Handy (9:16) plus Standbilder.
+
+Der Schriftzug "WELCOME TO J&H" steckt NICHT im Video: er ist echte Schrift auf der Seite
+(scharf auf jedem Bildschirm). main.js liest die Helligkeit des Videos hinter der Schrift
+und blendet sie dort aus, wo dichter Nebel ist. Die passenden Schwellen (NEBEL_JS) gibt
+dieses Skript am Ende aus: bei geaenderten FARBEN in main.js (FOG_LO, FOG_HI) nachtragen.
 
 Aufruf (aus dem Projektordner):
   python tools/willkommen-video.py <nebel-berg.mp4> assets/video            -> Videos
   python tools/willkommen-video.py <nebel-berg.mp4> <ordner> --vorschau    -> nur Probebilder
 
-Braucht: numpy, Pillow, scipy, imageio-ffmpeg, playwright (Chromium) fuer die Schrift.
+Braucht: numpy, Pillow, imageio-ffmpeg.
 """
-import base64
 import sys
 from pathlib import Path
 
 import imageio_ffmpeg
 import numpy as np
 from PIL import Image
-from scipy import ndimage as ndi
 
 src, out = sys.argv[1], Path(sys.argv[2])
 VORSCHAU = "--vorschau" in sys.argv
-ROOT = Path(__file__).resolve().parent.parent
 FPS = 25
 UEBERBLENDEN = 2.0          # Sekunden, Ende -> Anfang
 
-TEXT = "WELCOME TO J&amp;H"
-TEXT_FARBE = np.array([70, 74, 226], np.float32)   # Markenblau, etwas gedaempft
-
-# Formate: Name, Ausgabegroesse, Ausschnitt aus der 1920x1080-Quelle, Schriftgroesse (px)
+# Formate: Name, Ausgabegroesse, Ausschnitt aus der 1920x1080-Quelle
+# PC in voller Aufloesung; Handy-Ausschnitt ist in der Quelle nur 608 px breit, 720 reichen
 FORMATE = [
-    ("welcome", (1600, 900), "scale=1600:900", 36),
-    ("welcome-mobil", (720, 1280), "crop=608:1080:380:0,scale=720:1280", 44),
+    ("welcome", (1920, 1080), "scale=1920:1080:flags=lanczos"),
+    ("welcome-mobil", (720, 1280), "crop=608:1080:380:0,scale=720:1280:flags=lanczos"),
 ]
 
 # Verlaufskarte: Quell-Helligkeit -> Nachtblau (Schatten fast schwarz, Nebel gedaempftes Blau)
@@ -41,9 +40,10 @@ STOPS = [0.00, 0.18, 0.34, 0.46, 0.58, 0.72, 0.88, 1.00]
 FARBEN = np.array([[0, 0, 3], [3, 4, 12], [8, 9, 26], [14, 16, 42],
                    [22, 26, 64], [30, 35, 86], [40, 46, 108], [60, 66, 142]], np.float32)
 
-# Nebel verdeckt die Schrift: ab dieser (weichgezeichneten) Quell-Helligkeit.
-# Hinter der Schrift liegt die Quelle zwischen 0.45 und 0.60 -> dichte Schwaden decken ab.
-NEBEL_AB, NEBEL_VOLL, NEBEL_STAERKE = 0.48, 0.63, 0.85
+# Ab dieser Quell-Helligkeit verdeckt Nebel die Schrift (hinter der Schrift: 0.45 bis 0.60)
+NEBEL_AB, NEBEL_VOLL = 0.48, 0.63
+
+RNG = np.random.default_rng(1)
 
 
 def smoothstep(a, b, x):
@@ -51,25 +51,8 @@ def smoothstep(a, b, x):
     return t * t * (3 - 2 * t)
 
 
-def text_maske(w, h, px):
-    """Schriftzug mit der echten Webfont im Browser rendern -> Deckkraft 0..1"""
-    from playwright.sync_api import sync_playwright
-    font = base64.b64encode((ROOT / "assets/fonts/dm-sans-latin-wght-normal.woff2").read_bytes()).decode()
-    html = f"""<!doctype html><html><head><style>
-      @font-face {{ font-family: D; src: url(data:font/woff2;base64,{font}) format('woff2'); font-weight: 100 1000; }}
-      html, body {{ margin: 0; width: {w}px; height: {h}px; background: transparent; }}
-      body {{ display: grid; place-items: center; }}
-      p {{ margin: 0; font: 300 {px}px/1 D; letter-spacing: .06em; color: #fff; white-space: nowrap; }}
-    </style></head><body><p>{TEXT}</p></body></html>"""
-    with sync_playwright() as p:
-        b = p.chromium.launch()
-        pg = b.new_page(viewport={"width": w, "height": h})
-        pg.set_content(html)
-        pg.evaluate("document.fonts.ready")
-        png = pg.screenshot(omit_background=True)
-        b.close()
-    from io import BytesIO
-    return np.asarray(Image.open(BytesIO(png)).convert("RGBA"), np.float32)[..., 3] / 255.0
+def einfaerben(L):
+    return np.stack([np.interp(L, STOPS, FARBEN[:, c]) for c in range(3)], -1)
 
 
 def frames(vf, size):
@@ -80,27 +63,23 @@ def frames(vf, size):
         yield np.frombuffer(raw, np.uint8).reshape(h, w, 3)
 
 
-def bearbeiten(rgb, maske):
+def bearbeiten(rgb):
     f = rgb.astype(np.float32) / 255.0
     L = f[..., 0] * 0.2126 + f[..., 1] * 0.7152 + f[..., 2] * 0.0722
-    bild = np.stack([np.interp(L, STOPS, FARBEN[:, c]) for c in range(3)], -1)
-    # Nebeldichte: helle, weich gezeichnete Stellen der Quelle
-    nebel = smoothstep(NEBEL_AB, NEBEL_VOLL, ndi.gaussian_filter(L, 6))
-    a = (maske * (1 - NEBEL_STAERKE * nebel))[..., None]
-    bild = bild * (1 - a) + TEXT_FARBE * a
+    bild = einfaerben(L)
+    # leichtes Rauschen gegen Farbstufen in den dunklen Verlaeufen
+    bild += RNG.normal(0, 0.6, bild.shape[:2])[..., None]
     return np.clip(bild + 0.5, 0, 255).astype(np.uint8)
 
 
-def schreiben(name, size, vf, px):
-    w, h = size
-    maske = text_maske(w, h, px)
+def schreiben(name, size, vf):
     n_ueber = int(UEBERBLENDEN * FPS)
 
     if VORSCHAU:
         out.mkdir(parents=True, exist_ok=True)
         for i, rgb in enumerate(frames(vf, size)):
             if i % 100 == 0:
-                Image.fromarray(bearbeiten(rgb, maske)).save(out / f"{name}-{i:03d}.jpg", quality=88)
+                Image.fromarray(bearbeiten(rgb)).save(out / f"{name}-{i:03d}.jpg", quality=88)
         return
 
     # 1. Durchgang: Anzahl Bilder und das Ende fuers Ueberblenden merken
@@ -115,11 +94,11 @@ def schreiben(name, size, vf, px):
     schreiber = [
         imageio_ffmpeg.write_frames(str(out / f"{name}.webm"), size, fps=FPS, codec="libvpx-vp9",
                                     macro_block_size=1, pix_fmt_out="yuv420p",
-                                    output_params=["-crf", "30", "-b:v", "0", "-row-mt", "1",
+                                    output_params=["-crf", "22", "-b:v", "0", "-row-mt", "1",
                                                    "-deadline", "good", "-cpu-used", "2", "-an"]),
         imageio_ffmpeg.write_frames(str(out / f"{name}.mp4"), size, fps=FPS, codec="libx264",
                                     macro_block_size=1, pix_fmt_out="yuv420p",
-                                    output_params=["-crf", "23", "-preset", "slow", "-profile:v", "high",
+                                    output_params=["-crf", "21", "-preset", "slow", "-profile:v", "high",
                                                    "-movflags", "+faststart", "-an"]),
     ]
     for s in schreiber:
@@ -131,9 +110,9 @@ def schreiben(name, size, vf, px):
         if i < n_ueber:
             t = smoothstep(0, 1, (i + 0.5) / n_ueber)
             rgb = (ende[i].astype(np.float32) * (1 - t) + rgb.astype(np.float32) * t).astype(np.uint8)
-        bild = bearbeiten(rgb, maske)
+        bild = bearbeiten(rgb)
         if i == 0:
-            Image.fromarray(bild).save(out / f"{name}.jpg", quality=82, optimize=True, progressive=True)
+            Image.fromarray(bild).save(out / f"{name}.jpg", quality=86, optimize=True, progressive=True)
         for s in schreiber:
             s.send(np.ascontiguousarray(bild))
     for s in schreiber:
@@ -141,6 +120,11 @@ def schreiben(name, size, vf, px):
     print(name, n_aus, "Bilder")
 
 
-for name, size, vf, px in FORMATE:
-    schreiben(name, size, vf, px)
+for name, size, vf in FORMATE:
+    schreiben(name, size, vf)
+
+# Schwellen fuer main.js: Helligkeit (0..1) des eingefaerbten Videos bei NEBEL_AB / NEBEL_VOLL
+luma = lambda c: float(c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722) / 255
+print("NEBEL_JS FOG_LO = %.3f, FOG_HI = %.3f" % (luma(einfaerben(np.array(NEBEL_AB))),
+                                                 luma(einfaerben(np.array(NEBEL_VOLL)))))
 print("fertig")

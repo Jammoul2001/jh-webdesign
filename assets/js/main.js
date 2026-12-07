@@ -593,6 +593,119 @@
     new IntersectionObserver(([e]) => { welcomeVisible = e.isIntersecting; syncWelcome(); }).observe(welcome);
     document.addEventListener('visibilitychange', syncWelcome);
     reduceMQ.addEventListener('change', syncWelcome);
+    createFogTitle(welcome, welcomeVideo);
+  }
+
+  /* Schriftzug im Nebel: die echte Schrift wird ins Canvas gezeichnet und dort ausgeblendet,
+     wo das Video hinter ihr hell ist (= dichter Nebel). Ohne laufendes Video bleibt die normale Schrift. */
+  function createFogTitle(scene, video) {
+    const title = scene.querySelector('[data-welcome-title]');
+    const canvas = scene.querySelector('[data-welcome-canvas]');
+    const ctx = canvas && canvas.getContext && canvas.getContext('2d');
+    if (!title || !ctx) return;
+    // Helligkeit des Videos (0..1): ab FOG_LO beginnt der Nebel die Schrift zu verdecken, ab FOG_HI voll.
+    // Werte gibt tools/willkommen-video.py aus (NEBEL_JS).
+    const FOG_LO = 0.075, FOG_HI = 0.123, FOG_MAX = 0.85, CELL = 6;
+    const textCv = document.createElement('canvas');
+    const probe = document.createElement('canvas');
+    const pctx = probe.getContext('2d', { willReadFrequently: true });
+    const mask = document.createElement('canvas');
+    const mctx = mask.getContext('2d');
+    let geo = null;
+    let alpha = null;
+    let running = false;
+
+    const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+    // Lage der Schrift im Video bestimmen und die Schrift einmal scharf (Bildschirm-Auflösung) vorzeichnen
+    const measure = () => {
+      if (!video.videoWidth) return;
+      const host = canvas.parentElement.getBoundingClientRect();
+      const r = title.getBoundingClientRect();
+      const cs = getComputedStyle(title);
+      const fs = parseFloat(cs.fontSize);
+      const pad = Math.round(fs * 0.6);
+      const x = r.left - host.left - pad;
+      const y = r.top - host.top - pad;
+      const w = Math.ceil(r.width + pad * 2);
+      const h = Math.ceil(r.height + pad * 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      canvas.style.transform = `translate(${x}px, ${y}px)`;
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      canvas.width = textCv.width = Math.round(w * dpr);
+      canvas.height = textCv.height = Math.round(h * dpr);
+
+      const t = textCv.getContext('2d');
+      t.scale(dpr, dpr);
+      t.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+      t.fillStyle = cs.color;
+      t.textBaseline = 'middle';
+      const text = cs.textTransform === 'uppercase' ? title.textContent.toUpperCase() : title.textContent;
+      const ls = parseFloat(cs.letterSpacing) || 0;
+      if ('letterSpacing' in t) {
+        t.letterSpacing = `${ls}px`;
+        t.fillText(text, pad, h / 2);
+      } else {
+        let cx = pad;
+        for (const ch of text) { t.fillText(ch, cx, h / 2); cx += t.measureText(ch).width + ls; }
+      }
+
+      // gleicher Ausschnitt im Video (object-fit: cover, mittig)
+      const vw = video.videoWidth, vh = video.videoHeight;
+      const s = Math.max(host.width / vw, host.height / vh);
+      const ox = (host.width - vw * s) / 2, oy = (host.height - vh * s) / 2;
+      probe.width = mask.width = Math.max(4, Math.round(w / CELL));
+      probe.height = mask.height = Math.max(2, Math.round(h / CELL));
+      geo = { sx: (x - ox) / s, sy: (y - oy) / s, sw: w / s, sh: h / s };
+      alpha = null;
+    };
+
+    const draw = () => {
+      if (!geo) return;
+      const pw = probe.width, ph = probe.height;
+      pctx.imageSmoothingQuality = 'high';
+      pctx.drawImage(video, geo.sx, geo.sy, geo.sw, geo.sh, 0, 0, pw, ph);
+      const src = pctx.getImageData(0, 0, pw, ph).data;
+      const out = mctx.createImageData(pw, ph);
+      const first = !alpha;
+      if (first) alpha = new Float32Array(pw * ph);
+      for (let i = 0; i < pw * ph; i++) {
+        const l = (src[i * 4] * 0.2126 + src[i * 4 + 1] * 0.7152 + src[i * 4 + 2] * 0.0722) / 255;
+        const a = FOG_MAX * smooth(FOG_LO, FOG_HI, l);
+        alpha[i] = first ? a : alpha[i] * 0.6 + a * 0.4;   // ruhiger, kein Flackern
+        out.data[i * 4 + 3] = alpha[i] * 255;
+      }
+      mctx.putImageData(out, 0, 0);
+      ctx.globalCompositeOperation = 'copy';
+      ctx.drawImage(textCv, 0, 0);
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(mask, 0, 0, canvas.width, canvas.height);
+    };
+
+    const loop = () => {
+      if (!running) return;
+      draw();
+      if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(loop);
+      else requestAnimationFrame(loop);
+    };
+    const start = () => {
+      if (running) return;
+      if (!geo) measure();
+      if (!geo) return;
+      running = true;
+      scene.classList.add('has-fog-title');
+      loop();
+    };
+    video.addEventListener('playing', start);
+    video.addEventListener('pause', () => { running = false; });
+    let resizeTimer;
+    new ResizeObserver(() => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { measure(); if (geo) draw(); }, 120);
+    }).observe(scene);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (geo) { measure(); draw(); } });
   }
 
   const deviceEl = document.querySelector('[data-device]');

@@ -11,8 +11,8 @@ Dann http://127.0.0.1:5180/ öffnen. `serve.py` verbietet dem Browser das Zwisch
 
 ## Aufbau
 
-- `index.html` – Startseite. Ganz oben die Willkommens-Szene: ein nachtblaues Nebel-Video, in dem klein „WELCOME TO J&H“ steht und vom Nebel verdeckt wird. Beim Runterscrollen steigen dunkle Wolken auf, darunter kommt der Hero mit dem Kaffee-Clip. Der Hero startet seine Animation erst, wenn man zu ihm scrollt.
-- `assets/video/welcome*` – das Willkommens-Video (PC 16:9, Handy 9:16, je WebM + MP4 + Standbild), erzeugt mit `tools/willkommen-video.py`. Text oder Farben ändern: dort oben `TEXT`, `TEXT_FARBE`, `FARBEN`, dann neu rechnen (Aufruf steht oben im Skript).
+- `index.html` – Startseite. Ganz oben die Willkommens-Szene: ein nachtblaues Nebel-Video, darüber klein „WELCOME TO J&H“ als echte Schrift. `main.js` (`createFogTitle`) blendet die Schrift dort aus, wo im Video gerade dichter Nebel ist. Beim Runterscrollen steigen dunkle Wolken auf, darunter kommt der Hero mit dem Kaffee-Clip. Der Hero startet seine Animation erst, wenn man zu ihm scrollt.
+- `assets/video/welcome*` – das Willkommens-Video ohne Schrift (PC 1920 × 1080, Handy 720 × 1280, je WebM + MP4 + Standbild), erzeugt mit `tools/willkommen-video.py`. Farben ändern: dort oben `FARBEN`, neu rechnen und die ausgegebenen Nebel-Schwellen in `main.js` (`FOG_LO`, `FOG_HI`) eintragen. Text, Größe und Farbe der Schrift stehen in `index.html` / `en/index.html` und in `style.css` (`.welcome__title`).
 - `assets/img/welcome/` – dunkle Wolken für den Scroll-Übergang, erzeugt mit `tools/willkommen-bilder.py`
 - `impressum.html`, `datenschutz.html`, `404.html`
 - `assets/css/style.css` – Farben und Schriften oben unter `:root`
@@ -64,7 +64,7 @@ Fotos in `assets/img/hero/` (Mini-Websites im Hero), alle von Unsplash unter der
 
 Willkommens-Szene:
 
-- `assets/video/welcome.*`, `assets/video/welcome-mobil.*` (Video und Standbild, nachtblau eingefärbt, Schriftzug eingesetzt, Ende in den Anfang überblendet, mit `tools/willkommen-video.py`): Clip „A Drone Footage of a Foggy Mountain“ von Adrien JACTA, https://www.pexels.com/de-de/video/a-drone-footage-of-a-foggy-mountain-6630030/ (Pexels-Lizenz)
+- `assets/video/welcome.*`, `assets/video/welcome-mobil.*` (Video und Standbild, nachtblau eingefärbt, Ende in den Anfang überblendet, mit `tools/willkommen-video.py`): Clip „A Drone Footage of a Foggy Mountain“ von Adrien JACTA, https://www.pexels.com/de-de/video/a-drone-footage-of-a-foggy-mountain-6630030/ (Pexels-Lizenz)
 - `assets/img/welcome/wolke-1.webp`, `wolke-2.webp`, `wolke-3.webp` (einzelne Wolken, Himmel ausgestanzt, nachtblau eingefärbt, mit `tools/willkommen-bilder.py`): Foto von @thesollers, https://unsplash.com/de/fotos/cumuluswolken-unter-blauem-himmel-15AMBS1gM2E (Unsplash-Lizenz)
 
 Hintergrund-Clips in `assets/video/` (auf 8 Sekunden gekürzt und komprimiert), alle von Pexels unter der [Pexels-Lizenz](https://www.pexels.com/de-de/lizenz/): kostenlos, auch geschäftlich, ohne Namensnennung.

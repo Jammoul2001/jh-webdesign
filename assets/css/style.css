@@ -356,6 +356,30 @@ mark.ph-text {
 .welcome__video { opacity: 0; transition: opacity 0.8s ease; }
 .welcome.is-playing .welcome__video { opacity: 1; }
 
+/* Schriftzug: echte Schrift, wächst mit dem Video mit (wie object-fit: cover, 43 px bei 1920 x 1080).
+   Läuft das Video, zeichnet main.js sie ins Canvas und lässt sie dort verschwinden, wo dichter Nebel ist. */
+.welcome__title {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: clamp(1rem, max(2.24vw, 3.98vh), 4rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #464ae2;
+}
+@media (max-aspect-ratio: 3/4) {
+  .welcome__title { font-size: max(6.1vw, 3.44vh); }
+}
+.welcome__title-fog { position: absolute; left: 0; top: 0; display: none; pointer-events: none; }
+.welcome.has-fog-title .welcome__title { visibility: hidden; }
+.welcome.has-fog-title .welcome__title-fog { display: block; }
+
 /* unten weich ins Schwarz des Heros (über Video und Wolken); .welcome__shade dunkelt beim Scrollen ab */
 .welcome::after {
   content: "";
