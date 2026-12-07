@@ -363,8 +363,8 @@ mark.ph-text {
 .welcome.is-playing .welcome__video { opacity: 1; }
 
 /* Schriftzug: echte Schrift, wächst mit dem Video mit (wie object-fit: cover, 43 px bei 1920 x 1080).
-   Läuft das Video, legt main.js eine weiche Maske darüber, die sie dort ausblendet, wo dichter Nebel ist.
-   Das Padding gibt der Maske Platz, damit sie keine Buchstabenkanten abschneidet. */
+   Läuft das Video, malt main.js darüber den Nebel aus dem Video (.welcome__fog), deckend nur wo er dicht ist.
+   Das Padding gibt dem weichen Rand der Nebel-Ebene Platz. */
 .welcome__title {
   position: absolute;
   left: 50%;
@@ -384,12 +384,7 @@ mark.ph-text {
 @media (max-aspect-ratio: 3/4) {
   .welcome__title { font-size: max(6.1vw, 3.44vh); }
 }
-.welcome.has-fog-title .welcome__title {
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-}
+.welcome__fog { position: absolute; pointer-events: none; }
 
 /* unten weich ins Schwarz des Heros (über Video und Wolken); .welcome__shade dunkelt beim Scrollen ab */
 .welcome::after {

@@ -596,25 +596,31 @@
     createFogTitle(welcome, welcomeVideo);
   }
 
-  /* Schriftzug im Nebel: die echte Schrift bleibt stehen (scharf wie normaler Text) und bekommt
-     eine weiche Maske, die sie dort ausblendet, wo das Video hinter ihr hell ist (= dichter Nebel).
-     Ohne laufendes Video gibt es keine Maske, dann steht die Schrift einfach da. */
+  /* Schriftzug im Nebel: die echte Schrift bleibt stehen (scharf wie normaler Text). Darüber liegt eine
+     kleine Leinwand, die genau den Videoausschnitt hinter der Schrift malt, deckend nur dort, wo das Video
+     hell ist (= dichter Nebel). So zieht der Nebel über die Schrift.
+     Bewusst keine CSS-Maske mit wechselndem Bild: Safari lädt jedes neue Maskenbild verzögert,
+     dazwischen verschwindet die Schrift kurz (Blinken am iPhone). Die Leinwand wird direkt bemalt. */
   function createFogTitle(scene, video) {
     const title = scene.querySelector('[data-welcome-title]');
-    if (!title || !('maskImage' in title.style || 'webkitMaskImage' in title.style)) return;
+    if (!title) return;
     // Helligkeit des Videos (0..1): ab FOG_LO beginnt der Nebel die Schrift zu verdecken, ab FOG_HI voll.
     // Werte gibt tools/willkommen-video.py aus (NEBEL_JS).
-    const FOG_LO = 0.075, FOG_HI = 0.123, FOG_MAX = 0.85, CELL = 6;
-    const probe = document.createElement('canvas');
-    const pctx = probe.getContext && probe.getContext('2d', { willReadFrequently: true });
-    const mask = document.createElement('canvas');
-    const mctx = mask.getContext && mask.getContext('2d');
-    if (!pctx || !mctx) return;
+    const FOG_LO = 0.075, FOG_HI = 0.123, FOG_MAX = 0.85;
+    const CELL = 3;        // 1 Leinwand-Pixel = 3 CSS-Pixel; Nebel ist weich, der Browser skaliert glatt hoch
+    const EDGE = 3;        // weicher Rand (in Leinwand-Pixeln), damit kein Rechteck zu sehen ist
+    const RAMP = 1200;     // Nebel kommt weich, nicht schlagartig, wenn das Video startet
+    const fog = document.createElement('canvas');
+    const ctx = fog.getContext && fog.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return;
+    fog.className = 'welcome__fog';
+    fog.setAttribute('aria-hidden', 'true');
+    title.after(fog);
     let geo = null;
     let alpha = null;
+    let edge = null;
     let running = false;
-    let ramp0 = 0;   // Start der Einblendung: die Maske kommt weich, nicht schlagartig, wenn das Video startet
-    const RAMP = 1200;
+    let ramp0 = 0;
 
     const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -623,37 +629,42 @@
       if (!video.videoWidth) return;
       const host = title.parentElement.getBoundingClientRect();
       const r = title.getBoundingClientRect();
+      if (!r.width || !host.width) return;
       const x = r.left - host.left, y = r.top - host.top;
       const vw = video.videoWidth, vh = video.videoHeight;
       const s = Math.max(host.width / vw, host.height / vh);
       const ox = (host.width - vw * s) / 2, oy = (host.height - vh * s) / 2;
-      probe.width = mask.width = Math.max(4, Math.round(r.width / CELL));
-      probe.height = mask.height = Math.max(2, Math.round(r.height / CELL));
+      const pw = Math.max(8, Math.round(r.width / CELL)), ph = Math.max(8, Math.round(r.height / CELL));
+      fog.width = pw; fog.height = ph;
+      Object.assign(fog.style, { left: `${x}px`, top: `${y}px`, width: `${r.width}px`, height: `${r.height}px` });
       geo = { sx: (x - ox) / s, sy: (y - oy) / s, sw: r.width / s, sh: r.height / s };
       alpha = null;
+      edge = new Float32Array(pw * ph);
+      for (let j = 0; j < ph; j++) {
+        for (let i = 0; i < pw; i++) {
+          edge[j * pw + i] = smooth(0, EDGE, Math.min(i, pw - 1 - i)) * smooth(0, EDGE, Math.min(j, ph - 1 - j));
+        }
+      }
     };
 
-    // Maske aus dem aktuellen Videobild: kleines Bild, der Browser skaliert es weich auf die Schrift
+    // Videoausschnitt malen, dann jeden Pixel so deckend machen, wie dort Nebel ist
     const draw = () => {
-      if (!geo) return;
-      const pw = probe.width, ph = probe.height;
-      pctx.imageSmoothingQuality = 'high';
-      pctx.drawImage(video, geo.sx, geo.sy, geo.sw, geo.sh, 0, 0, pw, ph);
-      const src = pctx.getImageData(0, 0, pw, ph).data;
-      const out = mctx.createImageData(pw, ph);
+      if (!geo || video.readyState < 2) return;
+      const pw = fog.width, ph = fog.height;
+      ctx.clearRect(0, 0, pw, ph);
+      ctx.drawImage(video, geo.sx, geo.sy, geo.sw, geo.sh, 0, 0, pw, ph);
+      const img = ctx.getImageData(0, 0, pw, ph);
+      const d = img.data;
       const first = !alpha;
       if (first) alpha = new Float32Array(pw * ph);
       const k = smooth(0, RAMP, performance.now() - ramp0);
       for (let i = 0; i < pw * ph; i++) {
-        const l = (src[i * 4] * 0.2126 + src[i * 4 + 1] * 0.7152 + src[i * 4 + 2] * 0.0722) / 255;
+        const l = (d[i * 4] * 0.2126 + d[i * 4 + 1] * 0.7152 + d[i * 4 + 2] * 0.0722) / 255;
         const a = FOG_MAX * smooth(FOG_LO, FOG_HI, l);
         alpha[i] = first ? a : alpha[i] * 0.6 + a * 0.4;   // ruhiger, kein Flackern
-        out.data[i * 4 + 3] = (1 - alpha[i] * k) * 255;      // Maske: sichtbar, wo kein Nebel ist
+        d[i * 4 + 3] = alpha[i] * k * edge[i] * 255;
       }
-      mctx.putImageData(out, 0, 0);
-      const url = `url("${mask.toDataURL()}")`;
-      title.style.webkitMaskImage = url;
-      title.style.maskImage = url;
+      ctx.putImageData(img, 0, 0);
     };
 
     const loop = () => {
@@ -668,7 +679,6 @@
       if (!geo) return;
       running = true;
       if (!ramp0) ramp0 = performance.now();
-      scene.classList.add('has-fog-title');
       loop();
     };
     video.addEventListener('playing', start);
@@ -676,7 +686,7 @@
     let resizeTimer;
     new ResizeObserver(() => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => { measure(); if (geo) draw(); }, 120);
+      resizeTimer = setTimeout(() => { measure(); draw(); }, 120);
     }).observe(scene);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (geo) { measure(); draw(); } });
   }
