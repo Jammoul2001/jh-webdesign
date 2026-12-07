@@ -851,6 +851,15 @@
       .to(mediaEl, { yPercent: 12, ease: 'none' }, 0)
       .to(content, { y: -70, opacity: 0.15, ease: 'none' }, 0);
 
+    // heller Teil danach: kommt als etwas schmaleres Blatt und wächst auf volle Breite (nur transform, flüssig am Handy)
+    const sheet = document.querySelector('.hero + .section--light');
+    if (sheet) {
+      gsap.fromTo(sheet, { scale: () => (window.innerWidth < 700 ? 0.93 : 0.9) }, {
+        scale: 1, ease: 'none',
+        scrollTrigger: { trigger: sheet, start: 'top bottom', end: 'top 15%', scrub: true, invalidateOnRefresh: true },
+      });
+    }
+
     /* ---- Hero: wechselndes Wort ---- */
     const rotator = hero.querySelector('[data-rotator]');
     if (rotator) {

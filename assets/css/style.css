@@ -732,6 +732,17 @@ mark.ph-text {
 .section { padding-block: clamp(6rem, 12vw, 10rem); }
 .section--light { background: var(--white); color: var(--black); }
 
+/* Übergang Hero -> heller Teil: kein harter Schnitt, sondern ein Blatt mit runden Ecken,
+   das sich über das Hero-Ende schiebt. main.js lässt es beim Reinscrollen auf volle Breite wachsen. */
+.hero + .section--light {
+  --sheet-r: clamp(1.75rem, 4vw, 3.5rem);
+  position: relative;
+  z-index: 1;
+  margin-top: calc(-1 * var(--sheet-r));
+  border-radius: var(--sheet-r) var(--sheet-r) 0 0;
+  transform-origin: 50% 0;
+}
+
 .section-intro { text-align: center; }
 .section-intro > p {
   max-width: 38ch;
