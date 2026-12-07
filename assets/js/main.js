@@ -613,6 +613,8 @@
     let geo = null;
     let alpha = null;
     let running = false;
+    let ramp0 = 0;   // Start der Einblendung: die Maske kommt weich, nicht schlagartig, wenn das Video startet
+    const RAMP = 1200;
 
     const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -641,11 +643,12 @@
       const out = mctx.createImageData(pw, ph);
       const first = !alpha;
       if (first) alpha = new Float32Array(pw * ph);
+      const k = smooth(0, RAMP, performance.now() - ramp0);
       for (let i = 0; i < pw * ph; i++) {
         const l = (src[i * 4] * 0.2126 + src[i * 4 + 1] * 0.7152 + src[i * 4 + 2] * 0.0722) / 255;
         const a = FOG_MAX * smooth(FOG_LO, FOG_HI, l);
         alpha[i] = first ? a : alpha[i] * 0.6 + a * 0.4;   // ruhiger, kein Flackern
-        out.data[i * 4 + 3] = (1 - alpha[i]) * 255;          // Maske: sichtbar, wo kein Nebel ist
+        out.data[i * 4 + 3] = (1 - alpha[i] * k) * 255;      // Maske: sichtbar, wo kein Nebel ist
       }
       mctx.putImageData(out, 0, 0);
       const url = `url("${mask.toDataURL()}")`;
@@ -664,6 +667,7 @@
       if (!geo) measure();
       if (!geo) return;
       running = true;
+      if (!ramp0) ramp0 = performance.now();
       scene.classList.add('has-fog-title');
       loop();
     };
@@ -737,8 +741,7 @@
       const wShade = welcome.querySelector('[data-welcome-shade]');
       const wClouds = welcome.querySelectorAll('[data-welcome-cloud]');
 
-      // Eröffnung: aus dem Schwarz einblenden
-      const welcomeIn = gsap.from(wBg, { opacity: 0, duration: 1.8, ease: 'power2.out' });
+      // Eröffnung (aus dem Schwarz einblenden) läuft per CSS, damit sie nicht auf das Skript warten muss
 
       // Video bleibt zurück und wird dunkel, die Wolken ziehen schneller nach oben als die Seite
       const welcomeOut = gsap.timeline({
@@ -758,7 +761,6 @@
 
       ScrollTrigger.create({ trigger: hero, start: 'top 70%', once: true, onEnter: () => startHero() });
       cleanups.push(() => {
-        welcomeIn.progress(1).kill();
         welcomeOut.scrollTrigger && welcomeOut.scrollTrigger.kill();
         welcomeOut.kill();
         if (heroFade) { heroFade.scrollTrigger && heroFade.scrollTrigger.kill(); heroFade.kill(); mediaEl.style.removeProperty('--hero-fade'); }

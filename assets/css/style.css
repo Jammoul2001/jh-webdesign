@@ -344,6 +344,12 @@ mark.ph-text {
 .welcome__shade,
 .welcome__clouds { position: absolute; inset: 0; pointer-events: none; }
 .welcome__bg { z-index: 0; }
+/* Eröffnung: aus dem Schwarz einblenden. Per CSS, damit es mit dem ersten Bild startet
+   und nicht erst, wenn die Skripte geladen sind (sonst blinkt der Schriftzug am Handy) */
+@keyframes welcome-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .welcome__bg { animation: welcome-in 1.8s cubic-bezier(0.5, 1, 0.89, 1) both; }
+}
 .welcome__still img,
 .welcome__video {
   position: absolute;

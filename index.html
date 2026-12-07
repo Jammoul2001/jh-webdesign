@@ -81,9 +81,9 @@
       <p class="sr-only" lang="en">Welcome to J&amp;H</p>
       <!-- dunkle Wolken, steigen beim Runterscrollen auf -->
       <div class="welcome__clouds" aria-hidden="true">
-        <img class="welcome__cloud welcome__cloud--1" src="assets/img/welcome/wolke-1.webp" width="1400" height="772" alt="" decoding="async" data-welcome-cloud="0.55">
-        <img class="welcome__cloud welcome__cloud--2" src="assets/img/welcome/wolke-2.webp" width="1100" height="471" alt="" decoding="async" data-welcome-cloud="0.3">
-        <img class="welcome__cloud welcome__cloud--3" src="assets/img/welcome/wolke-3.webp" width="1100" height="557" alt="" decoding="async" data-welcome-cloud="0.75">
+        <img class="welcome__cloud welcome__cloud--1" src="assets/img/welcome/wolke-1.webp" width="1400" height="772" alt="" decoding="async" fetchpriority="low" data-welcome-cloud="0.55">
+        <img class="welcome__cloud welcome__cloud--2" src="assets/img/welcome/wolke-2.webp" width="1100" height="471" alt="" decoding="async" fetchpriority="low" data-welcome-cloud="0.3">
+        <img class="welcome__cloud welcome__cloud--3" src="assets/img/welcome/wolke-3.webp" width="1100" height="557" alt="" decoding="async" fetchpriority="low" data-welcome-cloud="0.75">
       </div>
     </section>
 
@@ -351,9 +351,9 @@
     </button>
   </div>
 
-  <script src="assets/vendor/gsap.min.js" defer></script>
-  <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
-  <script src="assets/vendor/lenis.min.js" defer></script>
-  <script src="assets/js/main.js" defer></script>
+  <script src="assets/vendor/gsap.min.js" defer fetchpriority="high"></script>
+  <script src="assets/vendor/ScrollTrigger.min.js" defer fetchpriority="high"></script>
+  <script src="assets/vendor/lenis.min.js" defer fetchpriority="high"></script>
+  <script src="assets/js/main.js" defer fetchpriority="high"></script>
 </body>
 </html>
