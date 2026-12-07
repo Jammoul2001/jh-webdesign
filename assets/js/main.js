@@ -779,18 +779,6 @@
       });
     }
 
-    /* ---- Über uns: Wörter leuchten beim Scrollen auf ---- */
-    const revealEl = document.querySelector('[data-reveal-words]');
-    if (revealEl) {
-      const original = revealEl.innerHTML;
-      const words = splitWords(revealEl);
-      gsap.fromTo(words, { opacity: 0.16 }, {
-        opacity: 1, ease: 'none', stagger: 0.1,
-        scrollTrigger: { trigger: revealEl, start: 'top 82%', end: 'bottom 50%', scrub: true },
-      });
-      cleanups.push(() => { revealEl.innerHTML = original; });
-    }
-
     /* ---- Arbeitsweise: Karten ---- */
     gsap.utils.toArray('.card').forEach((card) => {
       ScrollTrigger.create({ trigger: card, start: 'top 82%', once: true, onEnter: () => card.classList.add('is-in') });
@@ -914,27 +902,6 @@
     });
     return () => offs.forEach((off) => off());
   });
-
-  /* Wörter in Spans zerlegen (Markierungen wie <mark> bleiben ein Block) */
-  function splitWords(el) {
-    [...el.childNodes].forEach((node) => {
-      if (node.nodeType === Node.TEXT_NODE) {
-        const frag = document.createDocumentFragment();
-        node.textContent.split(/(\s+)/).forEach((part) => {
-          if (!part) return;
-          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
-          const span = document.createElement('span');
-          span.className = 'word';
-          span.textContent = part;
-          frag.appendChild(span);
-        });
-        node.replaceWith(frag);
-      } else if (node.nodeType === Node.ELEMENT_NODE) {
-        node.classList.add('word');
-      }
-    });
-    return el.querySelectorAll('.word');
-  }
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => ScrollTrigger.refresh());

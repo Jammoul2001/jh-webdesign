@@ -36,7 +36,6 @@
   --black: #000;
   --white: #fff;
   --grey: #9a9a9a;          /* Fließtext auf Schwarz */
-  --grey-dim: #4a4a4a;      /* noch nicht aufgedeckte Wörter */
   --card-text: #bdbdbd;
   --muted: #5d5d5d;         /* Fließtext auf Weiß */
   --line-dark: rgba(255, 255, 255, 0.14);
@@ -663,19 +662,6 @@ mark.ph-text {
   .device__bar { height: 2.2rem; }
   .code { font-size: 1em; }
 }
-
-/* ---------- Statement (Über uns) ---------- */
-.statement { padding-block: clamp(7rem, 16vw, 14rem); }
-.statement__text {
-  max-width: 24ch;
-  margin-inline: auto;
-  font-size: clamp(1.9rem, 1rem + 3vw, 4rem);
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  text-align: center;
-}
-.statement__text .word { display: inline; }
 
 /* Team, kompakt im Über-uns-Bereich */
 .about-team {
