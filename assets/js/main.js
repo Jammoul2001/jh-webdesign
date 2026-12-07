@@ -727,11 +727,13 @@
     const visual = hero.querySelector('[data-hero-visual]');
     const glow = hero.querySelector('.hero__glow');
     const content = hero.querySelector('.hero__content');
+    const kicker = hero.querySelector('.hero__kicker');
 
     // Mit Willkommens-Szene davor startet der Hero erst, wenn man zu ihm scrollt
     const heroIntro = gsap.timeline({ paused: !!welcome, defaults: { ease: 'expo.out' } })
-      .set([lines, actions.children, deviceEl], { visibility: 'visible' }, 0)
+      .set([lines, actions.children, deviceEl, kicker].filter(Boolean), { visibility: 'visible' }, 0)
       .from(glow, { opacity: 0, scale: 0.75, duration: 2.6, ease: 'power2.out' }, 0)
+      .from(kicker, { y: 14, autoAlpha: 0, duration: 1.2 }, 0.05)
       .from(lines, { yPercent: 115, duration: 1.4, stagger: 0.1 }, 0.15)
       .from(deviceEl, { y: 60, autoAlpha: 0, scale: 0.94, duration: 1.6 }, 0.35)
       .from(actions.children, { y: 24, autoAlpha: 0, duration: 1, stagger: 0.1 }, 0.8);
