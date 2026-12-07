@@ -668,11 +668,18 @@
         welcomeOut.to(c, { y: () => -window.innerHeight * parseFloat(c.dataset.welcomeCloud), ease: 'none' }, 0);
       });
 
+      // Hero-Bild wächst von oben aus dem Schwarz heraus, solange er hereinscrollt
+      const heroFade = mediaEl && gsap.fromTo(mediaEl, { '--hero-fade': '55%' }, {
+        '--hero-fade': '8%', ease: 'none',
+        scrollTrigger: { trigger: hero, start: 'top bottom', end: 'top top', scrub: true },
+      });
+
       ScrollTrigger.create({ trigger: hero, start: 'top 70%', once: true, onEnter: () => startHero() });
       cleanups.push(() => {
         welcomeIn.progress(1).kill();
         welcomeOut.scrollTrigger && welcomeOut.scrollTrigger.kill();
         welcomeOut.kill();
+        if (heroFade) { heroFade.scrollTrigger && heroFade.scrollTrigger.kill(); heroFade.kill(); mediaEl.style.removeProperty('--hero-fade'); }
         gsap.set([wBg, wShade, ...wClouds], { clearProps: 'all' });
       });
     }
