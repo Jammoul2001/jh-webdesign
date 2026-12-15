@@ -3,7 +3,12 @@
 Quelle: Nebel-Clip von Pexels (siehe README, Bildquellen). Das Skript
 1. faerbt den Clip dunkel nachtblau ein (Verlaufskarte auf die Helligkeit),
 2. blendet das Ende in den Anfang (nahtlose Schleife),
-3. schreibt WebM (VP9) und MP4 (H.264) fuer PC (Full HD) und Handy (9:16) plus Standbilder.
+3. schreibt fuer PC (Full HD) und Handy (9:16) je zwei MP4 plus Standbild:
+   *-av1.mp4  AV1 mit 10 Bit, fuer aktuelle Browser (sehr klein und ohne Kloetze)
+   *.mp4      H.264, Ersatz fuer aeltere Geraete (u. a. viele iPhones)
+
+Wichtig gegen "Verpixeln": gerechnet wird durchgehend in 16 Bit. Dunkle, weiche Verlaeufe
+zerfallen bei 8 Bit und wenig Datenrate in Kloetze (so war es mit der alten VP9-Fassung).
 
 Der Schriftzug "WELCOME TO J&H" steckt NICHT im Video: er ist echte Schrift auf der Seite
 (scharf auf jedem Bildschirm). main.js liest die Helligkeit des Videos hinter der Schrift
@@ -14,12 +19,12 @@ Aufruf (aus dem Projektordner):
   python tools/willkommen-video.py <nebel-berg.mp4> assets/video            -> Videos
   python tools/willkommen-video.py <nebel-berg.mp4> <ordner> --vorschau    -> nur Probebilder
 
-Braucht: numpy, Pillow, imageio-ffmpeg.
+Braucht: numpy, Pillow und ffmpeg im Pfad (mit libsvtav1 und libx264, z. B. winget Gyan.FFmpeg).
 """
+import subprocess
 import sys
 from pathlib import Path
 
-import imageio_ffmpeg
 import numpy as np
 from PIL import Image
 
@@ -30,10 +35,16 @@ UEBERBLENDEN = 2.0          # Sekunden, Ende -> Anfang
 
 # Formate: Name, Ausgabegroesse, Ausschnitt aus der 1920x1080-Quelle
 # PC in voller Aufloesung; Handy-Ausschnitt ist in der Quelle nur 608 px breit, 720 reichen
+# hqdn3d glaettet leicht die Kompressionsspuren, die schon in der Quelle stecken
+GLATT = "format=yuv420p10le,hqdn3d=1:1:4:4,"
 FORMATE = [
-    ("welcome", (1920, 1080), "scale=1920:1080:flags=lanczos"),
-    ("welcome-mobil", (720, 1280), "crop=608:1080:380:0,scale=720:1280:flags=lanczos"),
+    ("welcome", (1920, 1080), GLATT + "scale=1920:1080:flags=lanczos"),
+    ("welcome-mobil", (720, 1280), GLATT + "crop=608:1080:380:0,scale=720:1280:flags=lanczos"),
 ]
+
+# Qualitaet: kleinere Zahl = besser und groesser
+CRF_AV1, CRF_H264 = 24, 18
+FARBRAUM = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
 
 # Verlaufskarte: Quell-Helligkeit -> Nachtblau (Schatten fast schwarz, Nebel gedaempftes Blau)
 STOPS = [0.00, 0.18, 0.34, 0.46, 0.58, 0.72, 0.88, 1.00]
@@ -55,68 +66,77 @@ def einfaerben(L):
     return np.stack([np.interp(L, STOPS, FARBEN[:, c]) for c in range(3)], -1)
 
 
-def frames(vf, size):
+def helligkeit(vf, size):
+    """Liefert Bild fuer Bild die Helligkeit der Quelle (0..1)."""
     w, h = size
-    gen = imageio_ffmpeg.read_frames(src, pix_fmt="rgb24", output_params=["-vf", vf])
-    next(gen)  # Metadaten
-    for raw in gen:
-        yield np.frombuffer(raw, np.uint8).reshape(h, w, 3)
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", src, "-vf", vf, "-f", "rawvideo",
+                          "-pix_fmt", "rgb48le", "-"], stdout=subprocess.PIPE)
+    while len(raw := p.stdout.read(w * h * 6)) == w * h * 6:
+        f = np.frombuffer(raw, np.uint16).reshape(h, w, 3).astype(np.float32) / 65535
+        yield f[..., 0] * 0.2126 + f[..., 1] * 0.7152 + f[..., 2] * 0.0722
 
 
-def bearbeiten(rgb):
-    f = rgb.astype(np.float32) / 255.0
-    L = f[..., 0] * 0.2126 + f[..., 1] * 0.7152 + f[..., 2] * 0.0722
+def bearbeiten(L):
     bild = einfaerben(L)
     # leichtes Rauschen gegen Farbstufen in den dunklen Verlaeufen
     bild += RNG.normal(0, 0.6, bild.shape[:2])[..., None]
-    return np.clip(bild + 0.5, 0, 255).astype(np.uint8)
+    return np.clip(bild, 0, 255)
+
+
+def als_jpg(bild, pfad):
+    # 4:4:4 (subsampling=0): das Blau steckt fast nur in den Farbkanaelen, sonst wird es fleckig
+    Image.fromarray((bild + 0.5).astype(np.uint8)).save(pfad, quality=90, subsampling=0,
+                                                        optimize=True, progressive=True)
 
 
 def schreiben(name, size, vf):
     n_ueber = int(UEBERBLENDEN * FPS)
+    w, h = size
+    out.mkdir(parents=True, exist_ok=True)
 
     if VORSCHAU:
-        out.mkdir(parents=True, exist_ok=True)
-        for i, rgb in enumerate(frames(vf, size)):
+        for i, L in enumerate(helligkeit(vf, size)):
             if i % 100 == 0:
-                Image.fromarray(bearbeiten(rgb)).save(out / f"{name}-{i:03d}.jpg", quality=88)
+                als_jpg(bearbeiten(L), out / f"{name}-{i:03d}.jpg")
         return
 
     # 1. Durchgang: Anzahl Bilder und das Ende fuers Ueberblenden merken
     ende = []
     n = 0
-    for rgb in frames(vf, size):
-        ende.append(rgb.copy())
-        ende = ende[-n_ueber:]
+    for L in helligkeit(vf, size):
+        ende = (ende + [L])[-n_ueber:]
         n += 1
     n_aus = n - n_ueber
 
-    schreiber = [
-        imageio_ffmpeg.write_frames(str(out / f"{name}.webm"), size, fps=FPS, codec="libvpx-vp9",
-                                    macro_block_size=1, pix_fmt_out="yuv420p",
-                                    output_params=["-crf", "22", "-b:v", "0", "-row-mt", "1",
-                                                   "-deadline", "good", "-cpu-used", "2", "-an"]),
-        imageio_ffmpeg.write_frames(str(out / f"{name}.mp4"), size, fps=FPS, codec="libx264",
-                                    macro_block_size=1, pix_fmt_out="yuv420p",
-                                    output_params=["-crf", "21", "-preset", "slow", "-profile:v", "high",
-                                                   "-movflags", "+faststart", "-an"]),
-    ]
-    for s in schreiber:
-        s.send(None)
+    wandeln = "scale=out_color_matrix=bt709:out_range=tv,format="
+    enc = subprocess.Popen(
+        ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb48le", "-s", f"{w}x{h}",
+         "-r", str(FPS), "-i", "-",
+         # film-grain: feines Korn, das erst beim Abspielen entsteht (kostet keine Dateigroesse)
+         "-map", "0:v", "-vf", wandeln + "yuv420p10le", "-c:v", "libsvtav1", "-preset", "3",
+         "-crf", str(CRF_AV1), "-svtav1-params",
+         "tune=0:film-grain=6:film-grain-denoise=0:enable-variance-boost=1",
+         *FARBRAUM, "-movflags", "+faststart", str(out / f"{name}-av1.mp4"),
+         # aq-mode=3 gibt dunklen Flaechen mehr Daten
+         "-map", "0:v", "-vf", wandeln + "yuv420p", "-c:v", "libx264", "-preset", "slower",
+         "-crf", str(CRF_H264), "-profile:v", "high", "-level", "4.0", "-x264-params",
+         "ref=4:aq-mode=3:aq-strength=1.0:deblock=1,1",
+         *FARBRAUM, "-movflags", "+faststart", str(out / f"{name}.mp4")],
+        stdin=subprocess.PIPE)
     # 2. Durchgang: Anfang mit dem Ende ueberblenden, Ende weglassen
-    for i, rgb in enumerate(frames(vf, size)):
+    for i, L in enumerate(helligkeit(vf, size)):
         if i >= n_aus:
-            break
+            continue  # nicht abbrechen, sonst meckert ffmpeg ueber die geschlossene Leitung
         if i < n_ueber:
             t = smoothstep(0, 1, (i + 0.5) / n_ueber)
-            rgb = (ende[i].astype(np.float32) * (1 - t) + rgb.astype(np.float32) * t).astype(np.uint8)
-        bild = bearbeiten(rgb)
+            L = ende[i] * (1 - t) + L * t
+        bild = bearbeiten(L)
         if i == 0:
-            Image.fromarray(bild).save(out / f"{name}.jpg", quality=86, optimize=True, progressive=True)
-        for s in schreiber:
-            s.send(np.ascontiguousarray(bild))
-    for s in schreiber:
-        s.close()
+            als_jpg(bild, out / f"{name}.jpg")
+        enc.stdin.write((bild / 255 * 65535 + 0.5).astype(np.uint16).tobytes())
+    enc.stdin.close()
+    if enc.wait():
+        sys.exit("ffmpeg ist fehlgeschlagen")
     print(name, n_aus, "Bilder")
 
 

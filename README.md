@@ -12,7 +12,7 @@ Dann http://127.0.0.1:5180/ öffnen. `serve.py` verbietet dem Browser das Zwisch
 ## Aufbau
 
 - `index.html` – Startseite. Ganz oben die Willkommens-Szene: ein nachtblaues Nebel-Video, darüber klein „WELCOME TO J&H“ als echte Schrift. `main.js` (`createFogTitle`) blendet die Schrift dort aus, wo im Video gerade dichter Nebel ist. Beim Runterscrollen steigen dunkle Wolken auf, darunter kommt der Hero mit dem Kaffee-Clip. Der Hero startet seine Animation erst, wenn man zu ihm scrollt.
-- `assets/video/welcome*` – das Willkommens-Video ohne Schrift (PC 1920 × 1080, Handy 720 × 1280, je WebM + MP4 + Standbild), erzeugt mit `tools/willkommen-video.py`. Farben ändern: dort oben `FARBEN`, neu rechnen und die ausgegebenen Nebel-Schwellen in `main.js` (`FOG_LO`, `FOG_HI`) eintragen. Text, Größe und Farbe der Schrift stehen in `index.html` / `en/index.html` und in `style.css` (`.welcome__title`).
+- `assets/video/welcome*` – das Willkommens-Video ohne Schrift (PC 1920 × 1080, Handy 720 × 1280, je `*-av1.mp4` in AV1 mit 10 Bit für aktuelle Browser, `*.mp4` in H.264 als Ersatz für ältere Geräte, dazu ein Standbild), erzeugt mit `tools/willkommen-video.py`. Nicht als 8-Bit-WebM mit wenig Datenrate speichern, sonst zerfällt der dunkle Nebel in Klötze. Farben ändern: dort oben `FARBEN`, neu rechnen und die ausgegebenen Nebel-Schwellen in `main.js` (`FOG_LO`, `FOG_HI`) eintragen. Text, Größe und Farbe der Schrift stehen in `index.html` / `en/index.html` und in `style.css` (`.welcome__title`).
 - `assets/img/welcome/` – dunkle Wolken für den Scroll-Übergang, erzeugt mit `tools/willkommen-bilder.py`
 - `impressum.html`, `datenschutz.html`, `404.html`
 - `assets/css/style.css` – Farben und Schriften oben unter `:root`
@@ -29,12 +29,12 @@ Dann http://127.0.0.1:5180/ öffnen. `serve.py` verbietet dem Browser das Zwisch
 - [x] Telefonnummer
 - [x] Kontaktformular über Formspree angebunden (Formular „J&H Website“, ID xljnezdw, Anfragen an kontakt@jh-develop.de)
 - [x] Domain jh-develop.de gebucht (IONOS)
-- [ ] Domain mit GitHub Pages verbinden (DNS bei IONOS, eigene Domain im Repo)
+- [x] Domain mit GitHub Pages verbunden (DNS bei IONOS, eigene Domain im Repo)
 - [ ] Auftragsverarbeitungsvertrag (AVV) im IONOS-Kundenbereich abschließen
 - [x] Impressum mit Namen und Kontakt, Datenschutzerklärung als Entwurf (vor Livegang prüfen lassen)
 - [x] Impressum/Datenschutz: JH Develop GbR, Goerdelerweg 58, 73732 Esslingen am Neckar
 - [ ] Gewerbe anmelden, danach ggf. USt-IdNr./Wirtschafts-ID im Impressum ergänzen
-- [ ] Datenschutz: E-Mail-Anbieter eintragen, sobald gebucht
+- [x] Datenschutz: E-Mail-Anbieter eingetragen (IONOS)
 
 ## Online
 
@@ -49,10 +49,10 @@ Wichtig: Änderungen an Texten immer in beiden Sprachen machen (`index.html` und
 
 ## Vor dem Livegang
 
-- [ ] Alle Platzhalter ersetzt
+- [x] Alle Platzhalter ersetzt
 - [ ] Test bei 390 px und auf einem echten Handy
-- [ ] 404-Seite beim Hoster einstellen
-- [ ] `node_modules/` nicht mit hochladen (nur zum Kopieren der Bibliotheken gebraucht)
+- [x] 404-Seite beim Hoster eingestellt
+- [x] `node_modules/` nicht mit hochgeladen (nur zum Kopieren der Bibliotheken gebraucht)
 
 ## Bildquellen
 
