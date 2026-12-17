@@ -23,6 +23,8 @@ Dann http://127.0.0.1:5180/ öffnen. `serve.py` verbietet dem Browser das Zwisch
 ## Platzhalter (alle gelb/lila markiert, Suche nach `[` oder `PLATZHALTER`)
 
 - [x] Projekt Empire Jewelry mit Screenshot und Link (weitere Projekte folgen)
+- [x] Projekt 8 Miles Barbershop mit Screenshot (`assets/img/8-miles-barbershop.jpg`) und Link zur Testversion
+- [ ] 8 Miles Barbershop: nach dem Livegang Link, Screenshot und Text („Vorschau“) in DE und EN anpassen
 - [x] Team: kompakt im Über-uns-Bereich (Namen, B.Eng., Maschinenbau, Kenntnisse)
 - [ ] optional: kleine runde Fotos statt der Initialen J und H
 - [x] Kontakt-E-Mail: kontakt@jh-develop.de (Postfach bei IONOS, Mail Basic)
