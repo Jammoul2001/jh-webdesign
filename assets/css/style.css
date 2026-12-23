@@ -379,7 +379,7 @@ mark.ph-text {
   line-height: 1;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #464ae2;
+  color: #dadcff; /* helles Blauweiß, wie Mondlicht: gut lesbar auf dem Nachtblau */
 }
 @media (max-aspect-ratio: 3/4) {
   .welcome__title { font-size: max(6.1vw, 3.44vh); }
