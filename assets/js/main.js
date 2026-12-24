@@ -15,6 +15,7 @@
       errMailInvalid: 'Diese E-Mail-Adresse ist unvollständig. Beispiel: name@firma.de',
       errMsg: 'Bitte schreiben Sie kurz, worum es geht.',
       errPrivacy: 'Bitte bestätigen Sie, dass Sie die Datenschutzerklärung gelesen haben.',
+      compare: '% Kundenwunsch',
       demo: 'Hinweis: Das Formular ist noch nicht angebunden. Ihre Anfrage wurde nicht gesendet.',
       sending: 'Wird gesendet …',
       sent: 'Danke! Ihre Anfrage ist bei uns angekommen. Wir melden uns persönlich bei Ihnen.',
@@ -28,6 +29,7 @@
       errMailInvalid: 'This email address is incomplete. Example: name@company.com',
       errMsg: 'Please tell us briefly what it is about.',
       errPrivacy: 'Please confirm that you have read the privacy policy.',
+      compare: '% customer request',
       demo: 'Note: The form is not connected yet. Your request was not sent.',
       sending: 'Sending …',
       sent: 'Thank you! Your request has reached us. We will get back to you personally.',
@@ -137,6 +139,367 @@
   if (aboutToggle) {
     aboutToggle.addEventListener('click', () => setAbout(aboutToggle.getAttribute('aria-expanded') !== 'true'));
     if (location.hash === '#' + about.id) setAbout(true);
+  }
+
+  /* ---------- Arbeitsweise: Kundenwunsch und fertige Website vergleichen ---------- */
+  const compare = createCompare(document.querySelector('[data-ba]'));
+  if (compare) fitBubbles(compare.el.querySelector('[data-chat]'));
+
+  function createCompare(el) {
+    if (!el) return null;
+    const range = el.querySelector('[data-ba-range]');
+    let p = parseFloat(getComputedStyle(el).getPropertyValue('--p')) || 56;   // Startwert steht in style.css (PC / Handy)
+    let drag = null;
+
+    function set(v) {
+      p = Math.min(100, Math.max(0, v));
+      el.style.setProperty('--p', p.toFixed(2));
+      range.value = Math.round(p);
+      range.setAttribute('aria-valuetext', T.compare.replace('%', Math.round(p) + ' %'));
+    }
+    const at = (x) => { const r = el.getBoundingClientRect(); return ((x - r.left) / r.width) * 100; };
+
+    range.addEventListener('input', () => set(+range.value));
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      // Maus: Regler springt zum Zeiger. Finger: Regler folgt nur der Bewegung, damit er beim Scrollen nicht springt.
+      const mouse = e.pointerType === 'mouse';
+      if (mouse) set(at(e.clientX));
+      drag = { id: e.pointerId, x: e.clientX, p, moved: mouse };
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved) {
+        if (Math.abs(dx) < 4) return;
+        drag.moved = true;
+        drag.p = p;
+      }
+      set(drag.p + (dx / el.clientWidth) * 100);
+    });
+    el.addEventListener('pointerup', (e) => {
+      if (drag && !drag.moved) set(at(e.clientX));   // kurzes Antippen
+      drag = null;
+    });
+    el.addEventListener('pointercancel', () => { drag = null; });
+    set(p);
+    return { el };
+  }
+
+  /* Sprechblasen genau so breit wie ihre längste Zeile, sonst bleibt bei zwei Zeilen rechts eine Lücke */
+  function fitBubbles(chat) {
+    const items = [...chat.querySelectorAll('li')];
+    const fit = () => {
+      items.forEach((li) => { li.style.width = ''; });
+      const widths = items.map((li) => {
+        const range = document.createRange();
+        range.selectNodeContents(li.firstChild);
+        const lines = [...range.getClientRects()];
+        const scale = li.getBoundingClientRect().width / li.offsetWidth || 1;   // beim Tippen sind sie leicht verkleinert
+        const css = getComputedStyle(li);
+        const text = Math.max(...lines.map((r) => r.right)) - Math.min(...lines.map((r) => r.left));
+        return Math.ceil(text / scale + parseFloat(css.paddingLeft) + parseFloat(css.paddingRight)) + 1;
+      });
+      items.forEach((li, i) => { li.style.width = widths[i] + 'px'; });
+    };
+    new ResizeObserver(fit).observe(chat);
+    document.fonts.ready.then(fit);
+  }
+
+  /* Chat im Regler: die ersten Nachrichten stehen schon da, die letzte wird getippt und abgeschickt (rund 3 Sekunden) */
+  function createTyping(chat) {
+    const field = chat.querySelector('[data-chat-text]');
+    const items = [...chat.querySelectorAll('li:not(.chat__in)')];
+    const last = items.pop();
+    const reply = chat.querySelector('.chat__in');
+    const dots = document.createElement('span');
+    dots.className = 'chat__dots';
+    dots.innerHTML = '<i></i><i></i><i></i>';
+    let timer = 0;
+
+    const write = (text) => { field.textContent = text; chat.classList.toggle('has-text', !!text); };
+    const finish = () => {
+      clearTimeout(timer);
+      queue.length = 0;
+      write('');
+      dots.remove();
+      chat.classList.remove('is-typing', 'is-sending');
+    };
+    const text = last.textContent;
+    const queue = [...text].map((ch, i) => [/[.,]/.test(text[i - 1]) ? 110 : 12 + Math.random() * 20, () => write(text.slice(0, i + 1))]);
+    queue.push(
+      [160, () => chat.classList.add('is-sending')],
+      [110, () => { chat.classList.remove('is-sending'); write(''); last.classList.add('is-sent'); }],
+      [220, () => { reply.append(dots); reply.classList.add('is-sent'); }],   // kurze Antwort von uns: erst drei Punkte, dann der Satz
+      [600, finish],
+    );
+    items.forEach((li) => li.classList.add('is-sent'));
+    chat.classList.add('is-typing');
+
+    const play = () => {
+      const next = queue.shift();
+      if (next) timer = setTimeout(() => { next[1](); play(); }, next[0]);
+    };
+    return { play, finish };
+  }
+
+  /* ---------- Logo: das H rennt auf den Betrachter zu, das & holt es mit einem Seil zurück ----------
+     Das H ist ein weicher 3D-Körper wie aus Gummi: zwei biegsame Röhren (oben Arme, unten Beine) und der Querbalken.
+     Jede Röhre ist eine dicke runde SVG-Linie, mehrfach übereinander von grau nach weiß, das ergibt die Rundung. In Ruhe steht immer das normale H aus dem HTML da. */
+  function createLogoScene(logo) {
+    const [lj, la, lh] = ['j', 'amp', 'h'].map((n) => logo.querySelector('.logo__' + n));
+    const NS = 'http://www.w3.org/2000/svg';
+    const RAD = Math.PI / 180;
+    const mix = (a, b, t) => a + (b - a) * t;
+    // Maße des H aus DM Sans Bold, in em, Nullpunkt = Mitte des Buchstabens
+    const H = { mx: 0.3572, my: 0.35, out: 0.2881, inn: 0.1531, top: -0.35, barTop: -0.0621, barBot: 0.0473, foot: 0.35 };
+    const LAYERS = 11;
+    const TAIL = [0.872, 0.432];   // Ende des &, in em ab linker Kante / Grundlinie
+    const soft = (v) => { const t = Math.min(1, Math.max(0, v)); return t * t * (3 - 2 * t); };
+    let tl = null;
+    let clear = null;
+
+    function play() {
+      if (tl) return;
+      const fs = parseFloat(getComputedStyle(logo).fontSize);
+      // auf Bruchteile genau messen, sonst springt das H beim Wechsel; die Grundlinie zeigt ein leeres Element an
+      const probe = lh.appendChild(document.createElement('i'));
+      probe.style.display = 'inline-block';
+      const [box0, boxA, boxH, boxP] = [logo, la, lh, probe].map((el) => el.getBoundingClientRect());
+      probe.remove();
+      const base = boxP.bottom - box0.top;
+      const home = { x: boxH.left - box0.left + H.mx * fs, y: base - H.my * fs };
+      const amp = { x: boxA.left - box0.left, ox: boxA.left - box0.left + boxA.width * 0.4, oy: boxA.top - box0.top + boxA.height * 0.8 };
+      // Seite schon gescrollt: Kopfzeile ist schmal und darunter kann es weiß sein, also im Balken bleiben
+      const small = header.classList.contains('is-solid');
+      const far = small ? { x: 5.2, y: 0.1, s: 2.1 } : { x: 7, y: 3.5, s: 5.2 };
+
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('class', 'logo__stage');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.style.width = Math.min(15 * fs, window.innerWidth - box0.left) + 'px';
+      svg.style.height = 9 * fs + 'px';
+      svg.innerHTML = '<defs><linearGradient id="seil" gradientUnits="userSpaceOnUse"><stop stop-color="#E9B8FF"/><stop offset=".55" stop-color="#8F7CFF"/></linearGradient></defs>' +
+        '<g><path class="logo__rope"/><path class="logo__twist"/><path class="logo__loop"/></g><g></g><path class="logo__loop"/>';
+      const [ropeG, bodyG] = svg.querySelectorAll('g');
+      const grad = svg.querySelector('linearGradient');
+      const [ropeEl, twistEl, backEl] = ropeG.children;
+      const frontEl = svg.lastElementChild;
+      const dir = [0.57, -0.82];   // Licht von rechts oben
+      const layers = Array.from({ length: LAYERS }, (_, i) => {
+        const t = i / (LAYERS - 1), g = Math.round(mix(138, 255, Math.pow(t, 0.75)));
+        const size = mix(1, 0.24, t), shift = (1 - size) * 0.3;
+        return { size, shift, els: [0, 1].map(() => {
+          const e = bodyG.appendChild(document.createElementNS(NS, 'path'));
+          e.setAttribute('stroke', `rgb(${g},${g},${Math.min(255, g + 9)})`);
+          return e;
+        }) };
+      });
+      const flatEl = bodyG.appendChild(document.createElementNS(NS, 'path'));   // das kantige H aus der Schrift, zum Überblenden
+      flatEl.setAttribute('class', 'logo__flat');
+      logo.appendChild(svg);
+
+      const st = {
+        x: 0, y: 0, s: 1, yaw: 0, tilt: 0, pitch: 0, roll: 0, soft: 0,      // Lage des H, soft: 0 = Schrift, 1 = weicher Körper
+        run: 0, phase: 0, kick: 0, bow: 0, str: 1,                          // Laufen, Glieder wehen nach vorn, Querbalken biegt sich, Strecken
+        fly: 0, drop: 0, tight: 0, rope: 0, sag: 0, wave: 0, wp: 0,         // Seil
+        lean: 0, ampX: 0, jX: 0,                                            // & und J
+      };
+
+      function draw() {
+        const yaw = (st.yaw + st.run * 7 * Math.sin(st.phase)) * RAD, roll = (st.roll + st.run * 4 * Math.cos(st.phase)) * RAD;
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const ct = Math.cos(st.tilt * RAD), si = Math.sin(st.tilt * RAD);
+        const cr = Math.cos(roll), sr = Math.sin(roll);
+        const cp = Math.cos(st.pitch * RAD), sp = Math.sin(st.pitch * RAD);
+        const cx = home.x + st.x * fs;
+        const bob = st.run * Math.abs(Math.cos(st.phase)) * 0.09 * st.s;
+        const yy = home.y + (st.y - bob) * fs;
+        const world = ([x, y, z]) => {
+          const dy = y - H.foot;   // vor- und zurücklehnen um die Füße
+          const yb = H.foot + dy * cp - z * sp, zb = dy * sp + z * cp;
+          const x1 = x * cy + zb * sy, z1 = -x * sy + zb * cy;
+          const y2 = yb * ct + z1 * si, z2 = -yb * si + z1 * ct;
+          return [x1 * cr - y2 * sr, x1 * sr + y2 * cr, z2];
+        };
+        // Strecken und Stauchen in Laufrichtung
+        const ml = Math.hypot(far.x, far.y), mx = far.x / ml, my = far.y / ml, thin = 1 / Math.sqrt(st.str);
+        const screen = ([x, y, z]) => {
+          const f = (3.4 / (3.4 - z)) * st.s * fs;
+          const along = (x * mx + y * my) * (st.str - thin);
+          return [cx + (x * thin + along * mx) * f, yy + (y * thin + along * my) * f];
+        };
+
+        // glatte Kurve durch die Mitten der Punkte, damit auch große Bögen keine Ecken haben
+        const r1 = (v) => Math.round(v * 10) / 10;
+        const str = (pts) => {
+          const e = pts.length - 1;
+          let out = `M${r1(pts[0][0])} ${r1(pts[0][1])}`;
+          for (let i = 1; i < e; i++) {
+            const a = pts[i], b = i === e - 1 ? pts[e] : [(a[0] + pts[i + 1][0]) / 2, (a[1] + pts[i + 1][1]) / 2];
+            out += `Q${r1(a[0])} ${r1(a[1])} ${r1(b[0])} ${r1(b[1])}`;
+          }
+          return out;
+        };
+        const mid = (H.barTop + H.barBot) / 2, thick = H.out - H.inn, r = thick / 2;
+        // Winkel steigen entlang der Röhre weich an, dadurch biegt sie sich im Bogen statt zu knicken
+        const limb = (x, len, dir, ang) => {
+          const n = 14, l = (len - r) / n, out = [];
+          for (let i = 0, y = mid, z = 0; i <= n; i++) {
+            out.push(screen(world([x, y, z])));
+            const a = ang((i + 0.5) / n);
+            y += dir * Math.cos(a) * l;
+            z += Math.sin(a) * l;
+          }
+          return out;
+        };
+        const stems = [-1, 1].map((side) => {
+          const x = side * (H.out + H.inn) / 2;
+          const ph = st.phase + (side < 0 ? 0 : Math.PI);
+          const swing = Math.sin(ph), lift = Math.pow(0.5 + 0.5 * Math.cos(ph), 1.3);
+          const flap = st.kick * Math.sin(st.phase * 1.3 + side) * 13;
+          const hip = st.run * (50 * swing + 6) + st.kick * 58 + flap;
+          const knee = st.run * (62 * lift + 6) - st.kick * 24;
+          const arm = st.run * (-14 - 12 * swing) + st.kick * 60 - flap;
+          const up = limb(x, mid - H.top, -1, (t) => arm * soft((t - 0.05) / 0.95) * RAD);
+          const down = limb(x, H.foot - mid, 1, (t) => (hip * soft((t - 0.02) / 0.5) - knee * soft((t - 0.34) / 0.5)) * RAD);
+          return str(up.reverse().concat(down.slice(1)));
+        }).join('');
+        const bar = str([-1, -0.7, -0.4, -0.13, 0.13, 0.4, 0.7, 1].map((k) => {
+          const b = soft(1 - Math.abs(k));
+          return screen(world([k * (H.out + H.inn) / 2, mid + st.bow * 0.3 * b, -st.bow * b]));
+        }));
+        const w = st.s * fs * thin;
+        layers.forEach(({ size, shift, els }) => {
+          const move = `translate(${(dir[0] * shift * thick * w).toFixed(2)} ${(dir[1] * shift * thick * w).toFixed(2)})`;
+          [[stems, thick], [bar, H.barBot - H.barTop]].forEach(([path, wide], k) => {
+            els[k].setAttribute('d', path);
+            els[k].setAttribute('stroke-width', (wide * w * size).toFixed(2));
+            els[k].setAttribute('transform', move);
+          });
+        });
+        flatEl.style.display = st.soft < 1 ? '' : 'none';
+        if (st.soft < 1) {
+          const o = H.out, i = H.inn;
+          flatEl.setAttribute('d', 'M' + [[-o, H.top], [-i, H.top], [-i, H.barTop], [i, H.barTop], [i, H.top], [o, H.top], [o, H.foot], [i, H.foot], [i, H.barBot], [-i, H.barBot], [-i, H.foot], [-o, H.foot]]
+            .map(([x, y]) => screen(world([x, y, 0])).map((q) => q.toFixed(2)).join(' ')).join('L') + 'Z');
+          flatEl.style.opacity = 1 - st.soft;
+        }
+
+        // & lehnt sich, sein Ende wandert mit
+        la.style.transform = `translateX(${st.ampX * fs}px) rotate(${st.lean}deg)`;
+        lj.style.transform = `translateX(${st.jX * fs}px)`;
+        ropeG.style.display = frontEl.style.display = st.rope > 0.01 ? '' : 'none';
+        if (st.rope <= 0.01) return;
+        const tx = amp.x + TAIL[0] * fs - amp.ox, ty = base - TAIL[1] * fs - amp.oy;
+        const cl = Math.cos(st.lean * RAD), sl = Math.sin(st.lean * RAD);
+        const A = [amp.ox + st.ampX * fs + tx * cl - ty * sl, amp.oy + tx * sl + ty * cl];
+
+        // Schlinge: fliegt über das H, fällt herunter und zieht sich um den Querbalken zu
+        const ly = mix(-0.62, -0.005, st.drop);
+        const rx = mix(0.43, H.out + 0.025, st.tight), rz = mix(0.36, r + 0.03, st.tight), ex = mix(1, 0.35, st.tight);
+        const pow = (v) => Math.sign(v) * Math.pow(Math.abs(v), ex);
+        const slant = mix(0.75, 0.3, st.tight);   // hinten hochgezogen, dadurch sieht man die Schlinge als Ring
+        const hub = world([0, ly, 0]);
+        const arc = Math.sin(Math.PI * st.fly) * 0.5 * fs;
+        const grow = mix(0.12, 1, st.fly);
+        const c0 = screen(hub);
+        const lc = [mix(A[0], c0[0], st.fly), mix(A[1], c0[1], st.fly) - arc];
+        const ring = Array.from({ length: 45 }, (_, i) => {
+          const a = (i / 44) * Math.PI * 2;
+          const z = rz * pow(Math.sin(a));
+          const q = screen(world([rx * pow(Math.cos(a)), ly + z * slant, z]));
+          // vorn ist, was nach außen zum Betrachter zeigt
+          const out = (v) => Math.sign(v) * Math.pow(Math.abs(v), 2 - ex);
+          return { p: [lc[0] + (q[0] - c0[0]) * grow, lc[1] + (q[1] - c0[1]) * grow], front: out(Math.sin(a)) / rz * cy - out(Math.cos(a)) / rx * sy >= 0 };
+        });
+        const arcs = (front) => ring.slice(1).map((r, i) => ((r.front && ring[i].front) === front ? `M${ring[i].p[0].toFixed(1)} ${ring[i].p[1].toFixed(1)}L${r.p[0].toFixed(1)} ${r.p[1].toFixed(1)}` : '')).join('');
+        const lw = fs * 0.05 * mix(1, st.s, st.fly) * st.rope;
+        backEl.setAttribute('d', arcs(false));
+        frontEl.setAttribute('d', arcs(true));
+        backEl.setAttribute('stroke-width', lw);
+        frontEl.setAttribute('stroke-width', lw);
+        const B = ring.reduce((m, r) => (r.p[0] < m[0] ? r.p : m), ring[0].p);
+
+        // Seil: vorn dicker als hinten, mit Schwung und Wellen
+        const dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        const N = 28;
+        const line = Array.from({ length: N + 1 }, (_, i) => {
+          const t = i / N;
+          const off = -4 * t * (1 - t) * st.sag * len + Math.sin(t * 9 - st.wp) * Math.sin(Math.PI * t) * st.wave * fs;
+          return [A[0] + dx * t + nx * off, A[1] + dy * t + ny * off, mix(fs * 0.062, lw * 1.05, t) * 0.5 * st.rope];
+        });
+        const left = [], right = [];
+        let twist = '', run = 0;
+        line.forEach((p, i) => {
+          const a = line[Math.max(0, i - 1)], b = line[Math.min(N, i + 1)];
+          const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l;
+          left.push(`${(p[0] - uy * p[2]).toFixed(2)} ${(p[1] + ux * p[2]).toFixed(2)}`);
+          right.unshift(`${(p[0] + uy * p[2]).toFixed(2)} ${(p[1] - ux * p[2]).toFixed(2)}`);
+          if (!i) return;
+          const q = line[i - 1], seg = Math.hypot(p[0] - q[0], p[1] - q[1]);
+          for (let at = p[2] * 3.4 - run; at < seg; at += p[2] * 3.4) {   // Drehung des Seils als schräge Striche
+            const k = at / seg, mx = mix(q[0], p[0], k), my = mix(q[1], p[1], k), h = p[2] * 0.95;
+            twist += `M${(mx - uy * h - ux * h).toFixed(1)} ${(my + ux * h - uy * h).toFixed(1)}L${(mx + uy * h + ux * h).toFixed(1)} ${(my - ux * h + uy * h).toFixed(1)}`;
+            run = at - seg;
+          }
+          run = run < 0 ? -run : run + seg;
+        });
+        ropeEl.setAttribute('d', 'M' + left.join('L') + 'L' + right.join('L') + 'Z');
+        twistEl.setAttribute('d', twist);
+        [['x1', A[0]], ['y1', A[1]], ['x2', B[0]], ['y2', B[1]]].forEach(([k, v]) => grad.setAttribute(k, v));
+      }
+
+      clear = () => {
+        if (tl) tl.kill();
+        tl = clear = null;
+        svg.remove();
+        lh.style.opacity = la.style.transform = la.style.transformOrigin = lj.style.transform = '';
+      };
+      la.style.transformOrigin = '40% 80%';
+      draw();
+      lh.style.opacity = 0;
+
+      tl = gsap.timeline({ id: 'logo', defaults: { ease: 'none' }, onUpdate: draw, onComplete: () => clear() })
+        // 1. Ausholen: das H duckt sich
+        .to(st, { soft: 1, tilt: 13, yaw: -16, pitch: -9, x: -0.05, duration: 0.26, ease: 'power2.out' }, 0)
+        // 2. Losrennen, auf den Betrachter zu
+        .to(st, { yaw: 42, pitch: 7, duration: 0.3, ease: 'power2.inOut' }, 0.24)
+        .to(st, { run: 1, duration: 0.14 }, 0.26)
+        .to(st, { phase: Math.PI * 9.5, duration: 1.62 }, 0.26)
+        .to(st, { phase: '+=5', duration: 0.6 }, 1.88)
+        .to(st, { x: far.x, duration: 1.05, ease: 'power1.inOut' }, 0.28)
+        .to(st, { y: far.y, s: far.s, duration: 1.05, ease: 'power2.in' }, 0.28)
+        // 3. Das & holt aus und wirft
+        .to(st, { lean: -20, duration: 0.3, ease: 'power2.out' }, 0.5)
+        .to(st, { lean: 13, duration: 0.2, ease: 'power3.out' }, 0.82)
+        .set(st, { rope: 1, sag: 0.12, wave: 0.26 }, 0.86)
+        .to(st, { fly: 1, duration: 0.42, ease: 'power1.out' }, 0.86)
+        .to(st, { wp: 14, duration: 1.1 }, 0.86)
+        .to(st, { drop: 1, duration: 0.16, ease: 'power1.in' }, 1.28)
+        .to(st, { tight: 1, duration: 0.12, ease: 'power2.out' }, 1.42)
+        // 4. Seil spannt sich, das H strampelt auf der Stelle
+        .to(st, { sag: 0, wave: 0.05, duration: 0.12, ease: 'power2.out' }, 1.42)
+        .to(st, { lean: 5, ampX: 0.07, duration: 0.12, ease: 'power2.out' }, 1.44)
+        .to(st, { x: '+=0.35', pitch: 15, bow: 0.07, duration: 0.2, ease: 'power2.out' }, 1.44)
+        // 5. Ruck: zurück an seinen Platz
+        .to(st, { lean: -24, ampX: -0.03, duration: 0.5, ease: 'power2.inOut' }, 1.82)
+        .to(st, { run: 0, kick: 1, pitch: -14, bow: 0.12, duration: 0.2, ease: 'power2.out' }, 1.86)
+        .to(st, { str: 1.28, duration: 0.3, ease: 'power2.in' }, 1.9)
+        .to(st, { x: 0, y: 0, s: 1, duration: 0.52, ease: 'power2.in' }, 1.88)
+        .to(st, { yaw: 0, tilt: 0, duration: 0.3, ease: 'power1.in' }, 2.1)
+        // 6. Ankommen: Stoß, das H wird gestaucht, Arme und Beine schwingen durch, alles federt aus
+        .to(st, { rope: 0, duration: 0.12 }, 2.4)
+        .to(st, { x: -0.1, ampX: -0.07, jX: -0.06, lean: -7, str: 0.8, pitch: 0, bow: 0, duration: 0.08, ease: 'power2.out' }, 2.4)
+        .to(st, { kick: -0.45, duration: 0.14, ease: 'power2.out' }, 2.38)
+        .to(st, { kick: 0, duration: 0.55, ease: 'elastic.out(1, 0.5)' }, 2.52)
+        .to(st, { x: 0, ampX: 0, jX: 0, lean: 0, str: 1, duration: 0.65, ease: 'elastic.out(1, 0.45)' }, 2.48)
+        .to(st, { soft: 0, duration: 0.24, ease: 'power1.inOut' }, 2.84);
+    }
+
+    return { play, clear: () => clear && clear() };
   }
 
   /* ---------- Anker-Links ---------- */
@@ -706,14 +1069,12 @@
     root.classList.remove('intro');
     codeSite && codeSite.showStatic(0);
     heroMedia && heroMedia.showStill('cafe');
-    document.querySelectorAll('.card').forEach((c) => c.classList.add('is-in'));
     return;
   }
 
   const mm = gsap.matchMedia();
 
   mm.add('(prefers-reduced-motion: reduce)', () => {
-    document.querySelectorAll('.card').forEach((c) => c.classList.add('is-in'));
     codeSite && codeSite.showStatic(0);
     heroMedia && heroMedia.showStill('cafe');
   });
@@ -779,62 +1140,19 @@
         gsap.set([wBg, wShade, ...wClouds], { clearProps: 'all' });
       });
     }
-    /* ---- Logo: J und H prallen zusammen, das & springt heraus ---- */
+    /* ---- Logo: einmal beim Laden, danach beim Überfahren (Handy: beim Antippen) ---- */
     const logo = document.querySelector('[data-logo]');
     if (logo) {
-      const lj = logo.querySelector('.logo__j');
-      const lh = logo.querySelector('.logo__h');
-      const la = logo.querySelector('.logo__amp');
-      const spark = logo.querySelector('.logo__spark');
-      const half = () => la.offsetWidth / 2 + 1;
-      const colors = ['#4F4FFF', '#8F7CFF', '#E9B8FF', '#ffffff'];
-      const burst = () => {
-        for (let k = 0; k < 9; k++) {
-          const dot = document.createElement('i');
-          dot.className = 'logo__dot';
-          dot.style.background = colors[k % colors.length];
-          logo.appendChild(dot);
-          const ang = (Math.PI * 2 * k) / 9 + Math.random() * 0.5;
-          const dist = 16 + Math.random() * 16;
-          gsap.fromTo(dot, { x: 0, y: 0, scale: 1, opacity: 1 }, {
-            x: Math.cos(ang) * dist, y: Math.sin(ang) * dist, scale: 0.2, opacity: 0,
-            duration: 0.6 + Math.random() * 0.3, ease: 'power2.out', onComplete: () => dot.remove(),
-          });
-        }
-      };
-
-      gsap.set(la, { scale: 0, rotate: -140, autoAlpha: 0 });
-      gsap.set(spark, { opacity: 0 });
-      const logoTl = gsap.timeline({ delay: 0.25 })
-        .fromTo(lj, { x: -70, autoAlpha: 0 }, { x: half, autoAlpha: 1, duration: 0.5, ease: 'power3.in' }, 0)
-        .fromTo(lh, { x: 70, autoAlpha: 0 }, { x: () => -half(), autoAlpha: 1, duration: 0.5, ease: 'power3.in' }, 0)
-        .addLabel('hit', 0.5)
-        .fromTo(spark, { scale: 0.2, opacity: 1 }, { scale: 1.9, opacity: 0, duration: 0.55, ease: 'power2.out', immediateRender: false }, 'hit')
-        .add(burst, 'hit')
-        .to([lj, lh], { x: 0, duration: 0.8, ease: 'back.out(3)' }, 'hit')
-        .to(la, { scale: 1, rotate: 0, autoAlpha: 1, duration: 0.9, ease: 'back.out(2.2)' }, 'hit');
-
-      // kurze Wiederholung beim Überfahren mit der Maus
-      let hoverTl = null;
-      const replay = () => {
-        if (logoTl.isActive() || (hoverTl && hoverTl.isActive())) return;
-        const w = half() * 0.7;
-        hoverTl = gsap.timeline()
-          .to(lj, { x: w, duration: 0.16, ease: 'power2.in' }, 0)
-          .to(lh, { x: -w, duration: 0.16, ease: 'power2.in' }, 0)
-          .to(la, { scale: 0.3, rotate: -90, duration: 0.16, ease: 'power2.in' }, 0)
-          .fromTo(spark, { scale: 0.2, opacity: 0.9 }, { scale: 1.5, opacity: 0, duration: 0.45, ease: 'power2.out' }, 0.16)
-          .add(burst, 0.16)
-          .to([lj, lh], { x: 0, duration: 0.6, ease: 'back.out(3)' }, 0.16)
-          .to(la, { scale: 1, rotate: 0, duration: 0.7, ease: 'back.out(2.2)' }, 0.16);
-      };
-      const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-      if (canHover) logo.addEventListener('pointerenter', replay);
+      const scene = createLogoScene(logo);
+      const again = window.matchMedia('(hover: hover) and (pointer: fine)').matches ? 'pointerenter' : 'click';
+      let alive = true;
+      const first = gsap.delayedCall(0.7, () => document.fonts.ready.then(() => { if (alive) scene.play(); }));
+      logo.addEventListener(again, scene.play);
       cleanups.push(() => {
-        logoTl.kill();
-        if (hoverTl) hoverTl.kill();
-        logo.removeEventListener('pointerenter', replay);
-        gsap.set([lj, lh, la, spark], { clearProps: 'all' });
+        alive = false;
+        first.kill();
+        logo.removeEventListener(again, scene.play);
+        scene.clear();
       });
     }
 
@@ -884,62 +1202,12 @@
       });
     }
 
-    /* ---- Arbeitsweise: Karten ---- */
-    gsap.utils.toArray('.card').forEach((card) => {
-      ScrollTrigger.create({ trigger: card, start: 'top 82%', once: true, onEnter: () => card.classList.add('is-in') });
-    });
-
-    /* ---- Verbindung: die "&"-Szene ---- */
-    const stage = document.querySelector('[data-bridge-stage]');
-    const list = document.querySelector('[data-bridge-pairs]');
-    if (stage && list) {
-      const pairs = [...list.children].map((li) => {
-        const s = li.querySelectorAll('span');
-        return [s[0].textContent, s[2].textContent];
-      });
-      const n = pairs.length;
-      const slot = document.createElement('div');
-      slot.className = 'slot';
-      slot.setAttribute('aria-hidden', 'true');
-      const leftItems = pairs.map((p) => `<span class="slot__item">${p[0]}</span>`).join('');
-      const rightItems = pairs.slice().reverse().map((p) => `<span class="slot__item">${p[1]}</span>`).join('');
-      slot.innerHTML =
-        `<div class="slot__col slot__col--left"><div class="slot__track">${leftItems}</div></div>` +
-        `<img class="slot__amp" src="${BASE}assets/img/amp-grad.svg" alt="">` +
-        `<div class="slot__col slot__col--right"><div class="slot__track">${rightItems}</div></div>`;
-      list.classList.add('sr-only');
-      list.after(slot);
-      stage.classList.add('bridge__stage--live');
-
-      const [leftTrack, rightTrack] = slot.querySelectorAll('.slot__track');
-      const amp = slot.querySelector('.slot__amp');
-      const step = 100 / n;
-      const steps = n - 1;
-      const base = () => parseFloat(getComputedStyle(slot).getPropertyValue('--slot-base')) || 0;
-
-      const tl = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: {
-          trigger: stage,
-          start: 'top top',
-          end: () => '+=' + Math.round(steps * window.innerHeight * 0.55),
-          pin: true,
-          scrub: 0.7,
-          snap: { snapTo: 1 / steps, duration: { min: 0.25, max: 0.7 }, delay: 0.05, ease: 'power2.inOut' },
-          invalidateOnRefresh: true,
-        },
-      });
-      tl.fromTo(leftTrack, { yPercent: () => base() * step }, { yPercent: () => base() * step - steps * step, duration: steps }, 0)
-        .fromTo(rightTrack, { yPercent: () => base() * step - steps * step }, { yPercent: () => base() * step, duration: steps }, 0);
-      for (let k = 0; k < steps; k++) {
-        tl.to(amp, { rotate: -16, scale: 0.8, duration: 0.5, ease: 'power1.in' }, k)
-          .to(amp, { rotate: 0, scale: 1, duration: 0.5, ease: 'power1.out' }, k + 0.5);
-      }
-      cleanups.push(() => {
-        slot.remove();
-        list.classList.remove('sr-only');
-        stage.classList.remove('bridge__stage--live');
-      });
+    /* ---- Arbeitsweise: der Kunde tippt seine letzte Nachricht, sobald das Textfeld zu sehen ist ---- */
+    if (compare) {
+      const chat = compare.el.querySelector('[data-chat]');
+      const typing = createTyping(chat);
+      ScrollTrigger.create({ trigger: chat.querySelector('.chat__field'), start: 'bottom 94%', once: true, onEnter: typing.play });
+      cleanups.push(typing.finish);
     }
 
     /* ---- Arbeiten: Bilder zoomen beim Reinscrollen heraus ---- */
@@ -952,15 +1220,6 @@
     });
 
     return () => cleanups.forEach((fn) => fn());
-  });
-
-  /* Mittlere Kartenspalte gleitet leicht gegenläufig (nur breite Bildschirme) */
-  mm.add('(min-width: 961px) and (prefers-reduced-motion: no-preference)', () => {
-    const mid = gsap.utils.toArray('.card:nth-child(3n + 2)');
-    gsap.fromTo(mid, { y: 70 }, {
-      y: -70, ease: 'none',
-      scrollTrigger: { trigger: '.cards', start: 'top bottom', end: 'bottom top', scrub: true },
-    });
   });
 
   /* Editor-Fenster kippt leicht mit der Maus */

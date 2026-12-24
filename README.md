@@ -14,6 +14,8 @@ Dann http://127.0.0.1:5180/ öffnen. `serve.py` verbietet dem Browser das Zwisch
 - `index.html` – Startseite. Ganz oben die Willkommens-Szene: ein nachtblaues Nebel-Video, darüber klein „WELCOME TO J&H“ als echte Schrift. `main.js` (`createFogTitle`) blendet die Schrift dort aus, wo im Video gerade dichter Nebel ist. Beim Runterscrollen steigen dunkle Wolken auf, darunter kommt der Hero mit dem Kaffee-Clip. Der Hero startet seine Animation erst, wenn man zu ihm scrollt.
 - `assets/video/welcome*` – das Willkommens-Video ohne Schrift (PC 1920 × 1080, Handy 720 × 1280, je `*-av1.mp4` in AV1 mit 10 Bit für aktuelle Browser, `*.mp4` in H.264 als Ersatz für ältere Geräte, dazu ein Standbild), erzeugt mit `tools/willkommen-video.py`. Nicht als 8-Bit-WebM mit wenig Datenrate speichern, sonst zerfällt der dunkle Nebel in Klötze. Farben ändern: dort oben `FARBEN`, neu rechnen und die ausgegebenen Nebel-Schwellen in `main.js` (`FOG_LO`, `FOG_HI`) eintragen. Text, Größe und Farbe der Schrift stehen in `index.html` / `en/index.html` und in `style.css` (`.welcome__title`).
 - `assets/img/welcome/` – dunkle Wolken für den Scroll-Übergang, erzeugt mit `tools/willkommen-bilder.py`
+- Logo oben links: `createLogoScene` in `main.js`. Das H rennt auf den Betrachter zu, das & holt es mit einem Seil zurück (rund 3 Sekunden). Läuft einmal beim Laden, danach beim Überfahren mit der Maus, am Handy beim Antippen. Bei „Bewegung reduzieren“ bleibt das Logo still. Die Maße des H kommen aus DM Sans Bold; bei einem Schriftwechsel dort anpassen.
+- `assets/img/arbeitsweise/` – Bilder für den Regler in „So arbeiten wir“: `zahnarzt-*` ist ein ausgedachtes Beispiel (Website einer Zahnarztpraxis mit Online-Buchung, kein echter Kunde), je für PC, Tablet und Handy, Deutsch und Englisch, als AVIF und WebP. Texte und Zeiten ändern: `tools/zahnarzt-website.html`, danach `python tools/zahnarzt-bilder.py`. Der Chat links ist Text in `index.html` / `en/index.html`. In `main.js`: `createTyping` tippt die letzte Nachricht, `fitBubbles` macht die Sprechblasen passend breit, `createCompare` ist der Regler.
 - `impressum.html`, `datenschutz.html`, `404.html`
 - `assets/css/style.css` – Farben und Schriften oben unter `:root`
 - `assets/js/main.js` – Animationen (GSAP, ScrollTrigger, Lenis), Menü, Akkordeon, Formular
@@ -63,6 +65,7 @@ Fotos in `assets/img/hero/` (Mini-Websites im Hero), alle von Unsplash unter der
 - `cafe.jpg`: https://unsplash.com/de/fotos/mann-der-kaffee-macht-QfTpbOey94s
 - `praxis.jpg`: https://unsplash.com/de/fotos/arztberatung-die-einen-patienten-in-einer-praxis-konsultiert-MJmsLpeHPfg
 - `handwerk.jpg`: https://unsplash.com/de/fotos/person-markiert-holztafel-mit-bleistift-GfYA6q5ESLI
+- `tools/zahnarzt-foto.jpg` (steckt in den Bildern `assets/img/arbeitsweise/zahnarzt-*`): Foto von Kari Bjorn Photography, https://unsplash.com/de/fotos/ein-zahnarztzimmer-mit-schreibtisch-und-stuhlen-Fdku_oMrDvk
 
 Willkommens-Szene:
 

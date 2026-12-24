@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- Beispielansicht „Website einer Zahnarztpraxis mit Online-Buchung“ für den Regler in „So arbeiten wir“. Ausgedacht, kein echter Kunde.
+     Bilder neu erzeugen: python tools/zahnarzt-bilder.py. Einzeln ansehen: zahnarzt-website.html?lang=de|en&art=pc|tablet|handy -->
+<html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Zahnarztpraxis (Beispielansicht)</title>
+<style>
+:root { --ink:#161a19; --muted:#5f6664; --line:#e2e5e3; --deep:#1f4f46; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { width:100vw; height:100vh; overflow:hidden; font:400 16px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; color:var(--ink); background:#fff; -webkit-font-smoothing:antialiased; }
+svg { fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.nav { display:flex; align-items:center; gap:34px; height:76px; padding:0 40px; }
+.brand { display:flex; align-items:center; gap:11px; margin-right:auto; font-weight:600; font-size:18px; }
+.brand svg { width:27px; height:27px; color:var(--deep); }
+.login { padding:9px 17px; border:1px solid #cfd4d1; border-radius:8px; font-weight:600; }
+.hero { position:relative; height:calc(100vh - 76px); overflow:hidden; background:#d9d6d1; }
+.hero img { position:absolute; display:block; }
+h1 { position:absolute; font:600 60px/1.04 "Segoe UI Variable Display","Segoe UI",sans-serif; letter-spacing:-.03em; }
+.lead { position:absolute; font-size:19px; line-height:1.45; color:#3a403e; }
+.book { position:absolute; background:#fff; border-radius:16px; padding:26px 26px 24px; box-shadow:0 18px 50px rgba(30,34,32,.16); }
+.book h2 { font-size:22px; font-weight:600; letter-spacing:-.015em; margin-bottom:16px; }
+.sel { display:flex; align-items:center; justify-content:space-between; height:48px; padding:0 15px; border:1px solid #cfd4d1; border-radius:9px; font-weight:600; }
+.sel svg { width:13px; height:8px; }
+.days { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin:20px 0 16px; text-align:center; font-size:14px; color:var(--muted); }
+.days div { padding:7px 0 8px; border-radius:9px; } .days b { display:block; font-size:19px; font-weight:600; line-height:1.25; color:var(--ink); }
+.days .on { color:#d5e4df; background:var(--deep); } .days .on b { color:#fff; }
+.times { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:18px; }
+.times span { display:grid; place-items:center; height:42px; border:1px solid var(--line); border-radius:9px; font-weight:600; }
+.times .weg { color:#a9afac; background:#f5f6f5; border-color:#f5f6f5; font-weight:400; text-decoration:line-through; }
+.times .on { color:var(--deep); border:2px solid var(--deep); }
+.go { display:grid; place-items:center; height:52px; border-radius:9px; color:#fff; background:var(--deep); font-weight:600; font-size:17px; }
+.note { margin-top:13px; font-size:14px; line-height:1.4; color:var(--muted); text-align:center; }
+.pc .hero img { width:1440px; left:0; top:-92px; } .pc h1 { left:96px; top:128px; width:440px; } .pc .lead { left:98px; top:338px; width:290px; } .pc .book { right:40px; top:44px; width:364px; }
+.tablet .nav { gap:26px; padding:0 28px; height:70px; } .tablet .hero { height:calc(100vh - 70px); } .tablet .hero img { width:1230px; left:-214px; top:-66px; }
+.tablet h1 { left:32px; top:92px; width:380px; font-size:48px; } .tablet .lead { left:33px; top:260px; width:270px; font-size:18px; display:none; } .tablet .book { right:28px; top:34px; width:346px; padding:24px 22px 22px; }
+.handy .nav { height:58px; padding:0 18px; } .handy .brand { font-size:17px; } .handy .menu { width:22px; height:14px; }
+.handy .hero { height:auto; background:#fff; } .handy .pic { position:relative; height:160px; overflow:hidden; } .handy .pic img { width:540px; left:-140px; top:-98px; }
+.handy .book { position:static; border-radius:0; box-shadow:none; padding:18px 18px 0; } .handy .book h2 { font-size:21px; margin-bottom:12px; } .handy .sel { height:44px; }
+.handy .days { margin:13px 0 12px; } .handy .times { margin-bottom:14px; } .handy .times span { height:38px; } .handy .go { height:50px; } .handy .note { display:none; }
+</style></head><body><script>
+const q = new URLSearchParams(location.search), en = q.get('lang') === 'en', art = q.get('art') || 'pc';
+document.documentElement.className = art; document.documentElement.lang = en ? 'en' : 'de';
+const T = en ? { praxis:'Dental practice', nav:['Treatments','Team','Opening hours','Contact'], login:'Practice login', h:'Your dentist visit, booked online.', p:'Just pick a time that is free.',
+  buchen:'Book an appointment', art:'Cleaning', tage:['Mon','Tue','Wed','Thu','Fri'], go:'Book Fri 15 Jan, 10:30', note:'We remind you the day before.' }
+ : { praxis:'Zahnarztpraxis', nav:['Leistungen','Team','Sprechzeiten','Kontakt'], login:'Praxis-Login', h:'Ihr Termin beim Zahnarzt, online gebucht.', p:'Suchen Sie sich einfach eine freie Zeit aus.',
+  buchen:'Termin buchen', art:'Zahnreinigung', tage:['Mo','Di','Mi','Do','Fr'], go:'Fr, 15. Januar, 10:30 buchen', note:'Am Tag davor erinnern wir Sie.' };
+const tooth = '<svg viewBox="0 0 24 24"><path d="M12 5.600C10.400 4.200 8.700 3.600 7 4c-2.400.6-3.700 2.900-3.300 5.700.3 2 1.100 3.100 1.500 5 .4 2 .5 5.700 2.100 5.700 1.900 0 1.500-5.800 4.700-5.800s2.800 5.800 4.700 5.800c1.600 0 1.700-3.700 2.100-5.700.4-1.900 1.200-3 1.500-5 .4-2.800-.9-5.100-3.300-5.700-1.700-.4-3.400.2-5 1.600z"/></svg>';
+const times = [['8:00',1],['8:45',0],['9:30',1],['10:30',2],['11:15',0],['13:30',0],['14:15',1],['15:00',0],['16:30',0]].map(([t, s]) => `<span class="${['', 'weg', 'on'][s]}">${t}</span>`).join('');
+const book = `<div class="book"><h2>${T.buchen}</h2><div class="sel">${T.art}<svg viewBox="0 0 13 8"><path d="M1 1l5.500 5.500L12 1"/></svg></div>
+  <div class="days">${T.tage.map((t, i) => `<div class="${i === 4 ? 'on' : ''}">${t}<b>${11 + i}</b></div>`).join('')}</div><div class="times">${times}</div><div class="go">${T.go}</div><p class="note">${T.note}</p></div>`;
+const img = '<img src="zahnarzt-foto.jpg" alt="">', handy = art === 'handy';
+document.body.innerHTML = `<div class="nav"><div class="brand">${tooth}${T.praxis}</div>${handy ? '<svg class="menu" viewBox="0 0 22 14"><path d="M1 1h20M1 7h20M1 13h20"/></svg>' : T.nav.map((n) => `<a>${n}</a>`).join('') + `<span class="login">${T.login}</span>`}</div>
+  <div class="hero">${handy ? `<div class="pic">${img}</div>` : `${img}<h1>${T.h}</h1><p class="lead">${T.p}</p>`}${book}</div>`;
+</script></body></html>

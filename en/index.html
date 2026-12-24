@@ -78,7 +78,7 @@
 
   <header class="site-header" data-header>
     <div class="site-header__inner">
-      <a class="logo" href="#top" aria-label="JH Develop, back to top" data-logo><span class="logo__j" aria-hidden="true">J</span><span class="logo__amp" aria-hidden="true">&amp;</span><span class="logo__h" aria-hidden="true">H</span><span class="logo__spark" aria-hidden="true"></span></a>
+      <a class="logo" href="#top" aria-label="JH Develop, back to top" data-logo><span class="logo__j" aria-hidden="true">J</span><span class="logo__amp" aria-hidden="true">&amp;</span><span class="logo__h" aria-hidden="true">H</span></a>
       <nav class="nav" aria-label="Main navigation">
         <ul class="nav__list">
           <li><a href="#about">About us</a></li>
@@ -183,89 +183,53 @@
       </div>
     </section>
 
-    <!-- ARBEITSWEISE: versetzte Karten -->
-    <section class="section section--light" id="how-we-work" aria-labelledby="how-title">
+    <!-- ARBEITSWEISE: Kundenwunsch und fertige Website zum Ziehen, dazu kurze Sätze -->
+    <section class="section section--light how" id="how-we-work" aria-labelledby="how-title">
       <div class="container">
-        <div class="section-intro">
+        <div class="how__row">
           <h2 id="how-title">How we <em>work</em>.</h2>
-          <p>So your idea becomes a website that fits your business and simply works.</p>
+          <p class="how__lead">You tell us what you need. We turn it into a draft you can try out on your own phone. Whatever doesn’t fit, we change.</p>
         </div>
 
-        <ul class="cards">
-          <li class="card">
-            <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/></svg>
-            <h3>We <em>listen</em>.</h3>
-            <p>Before we design anything, we get to know your business: what you offer, who you want to reach and what your customers are looking for.</p>
-            <div class="card__visual card__visual--chat" aria-hidden="true">
-              <span class="chip">What do you offer?</span>
-              <span class="chip chip--grad">Who are your customers?</span>
-              <span class="chip">What should the site do?</span>
+        <!-- Vergleich zum Ziehen: links der Kundenwunsch, rechts die Website dazu (ausgedachtes Beispiel, kein echter Kunde) -->
+        <figure class="how__case">
+          <div class="ba" data-ba>
+            <picture class="ba__new">
+              <source media="(max-width: 620px)" type="image/avif" srcset="../assets/img/arbeitsweise/zahnarzt-handy-en.avif" width="1170" height="1860">
+              <source media="(max-width: 620px)" srcset="../assets/img/arbeitsweise/zahnarzt-handy-en.webp" width="1170" height="1860">
+              <source media="(max-width: 900px)" type="image/avif" srcset="../assets/img/arbeitsweise/zahnarzt-tablet-en.avif" width="2048" height="1536">
+              <source media="(max-width: 900px)" srcset="../assets/img/arbeitsweise/zahnarzt-tablet-en.webp" width="2048" height="1536">
+              <source type="image/avif" srcset="../assets/img/arbeitsweise/zahnarzt-pc-en.avif">
+              <img src="../assets/img/arbeitsweise/zahnarzt-pc-en.webp" width="2880" height="1620" loading="lazy" draggable="false" alt="Website of a dental practice: bright treatment room next to the online booking with free times">
+            </picture>
+            <!-- Chat: steht komplett im HTML, main.js (createTyping) tippt nur die letzte Nachricht -->
+            <div class="ba__wish"><div class="ba__wish-in chat" data-chat>
+              <p class="chat__to"><span class="chat__face" aria-hidden="true">J&amp;H</span>JH Develop</p>
+              <p class="chat__day" aria-hidden="true">Today</p>
+              <ul class="chat__list">
+                <li>Hi JH, I’d like to have a website made for my dental practice.</li>
+                <li>Ideally with a portal where I can manage all my appointments.</li>
+                <li>And patients should be able to book online.</li>
+                <li class="chat__in">Sure, we’d love to.</li>
+              </ul>
+              <div class="chat__field" aria-hidden="true"><span class="chat__text"><span data-chat-text></span><i class="chat__caret"></i><span class="chat__hint">Message</span></span><span class="chat__send"><svg viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg></span></div>
+            </div></div>
+            <input class="ba__range" type="range" min="0" max="100" value="56" aria-label="Move the comparison: the customer’s request on the left, the finished website on the right" data-ba-range>
+            <div class="ba__line" aria-hidden="true">
+              <span class="ba__grip"><svg viewBox="0 0 8 14"><path d="M7 1L1 7l6 6"/></svg><span class="ba__amp">&amp;</span><svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6"/></svg></span>
             </div>
-          </li>
-          <li class="card">
-            <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3"/></svg>
-            <h3>Clear <em>agreements</em>.</h3>
-            <p>From day one you know what you get, what it costs and when it will be ready.</p>
-            <div class="card__visual card__visual--timeline" aria-hidden="true">
-              <span class="timeline__line"></span>
-              <span class="chip">Design</span>
-              <span class="chip">Build</span>
-              <span class="chip chip--grad">Launch</span>
-            </div>
-          </li>
-          <li class="card">
-            <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
-            <h3>Built for <em>mobile</em>.</h3>
-            <p>Many of your customers search on the go. That is why we plan every page for small screens first.</p>
-            <div class="card__visual card__visual--phone" aria-hidden="true">
-              <span class="phone"><i></i><i></i><i></i><i></i><i></i></span>
-            </div>
-          </li>
-          <li class="card">
-            <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5M8 11l2 2 4-4"/></svg>
-            <h3>We test <em>everything</em>.</h3>
-            <p>We check every page on phone, tablet and desktop before it goes live.</p>
-            <div class="card__visual card__visual--checks" aria-hidden="true">
-              <span class="chip chip--check">Phone</span>
-              <span class="chip chip--check">Tablet</span>
-              <span class="chip chip--check">Desktop</span>
-            </div>
-          </li>
-          <li class="card">
-            <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
-            <h3>Fast and <em>secure</em>.</h3>
-            <p>Short loading times, clean code and no unnecessary trackers. On top of that, we bring experience in cybersecurity.</p>
-            <div class="card__visual card__visual--speed" aria-hidden="true">
-              <span class="speed__label">Loading time</span>
-              <span class="speed__bar"><i></i></span>
-            </div>
-          </li>
-          <li class="card">
-            <svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg>
-            <h3>We stay <em>around</em>.</h3>
-            <p>After launch we are still here whenever something changes for you.</p>
-            <div class="card__visual card__visual--updates" aria-hidden="true">
-              <span class="chip chip--check">Opening hours updated</span>
-              <span class="chip chip--check">New photo added</span>
-            </div>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- VERBINDUNG: die &-Szene -->
-    <section class="bridge" aria-labelledby="bridge-title" data-bridge>
-      <div class="bridge__stage" data-bridge-stage>
-        <h2 class="bridge__title" id="bridge-title">A website connects your business with the people <em>looking</em> for it.</h2>
-        <ul class="bridge__pairs" data-bridge-pairs>
-          <li><span>Your café</span> <span class="bridge__amp">&amp;</span> <span>its regulars</span></li>
-          <li><span>Your practice</span> <span class="bridge__amp">&amp;</span> <span>new patients</span></li>
-          <li><span>Your trade</span> <span class="bridge__amp">&amp;</span> <span>local jobs</span></li>
-          <li><span>Your shop</span> <span class="bridge__amp">&amp;</span> <span>customers next door</span></li>
-          <li><span>Your idea</span> <span class="bridge__amp">&amp;</span> <span>its first customers</span></li>
-          <li><span>You</span> <span class="bridge__amp">&amp;</span> <span>us</span></li>
-        </ul>
-        <p class="bridge__note">We build the &amp; in between.</p>
+          </div>
+          <div class="ba__labels" aria-hidden="true"><span>What the customer says</span><span>What we build</span></div>
+          <div class="how__row how__row--foot">
+            <figcaption>An example: a dentist’s request on the left, the website on the right. Patients book there themselves, the practice manages everything in its login.</figcaption>
+            <ul class="how__facts">
+              <li>We settle price and deadline before we start.</li>
+              <li>We build for phones first, because that is where your customers search.</li>
+              <li>Before launch we test on phone, tablet and desktop.</li>
+              <li>After that we stay reachable when something changes.</li>
+            </ul>
+          </div>
+        </figure>
       </div>
     </section>
 
