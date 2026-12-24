@@ -1210,15 +1210,6 @@
       cleanups.push(typing.finish);
     }
 
-    /* ---- Arbeiten: Bilder zoomen beim Reinscrollen heraus ---- */
-    document.querySelectorAll('[data-parallax-media]').forEach((media) => {
-      const inner = media.firstElementChild;
-      gsap.fromTo(inner, { scale: 1.18 }, {
-        scale: 1, ease: 'none',
-        scrollTrigger: { trigger: media, start: 'top bottom', end: 'top 25%', scrub: true },
-      });
-    });
-
     return () => cleanups.forEach((fn) => fn());
   });
 

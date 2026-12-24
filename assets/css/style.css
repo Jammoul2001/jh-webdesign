@@ -227,7 +227,9 @@ mark.ph-text {
   background-clip: text;
   color: transparent;
 }
-.logo__stage { position: absolute; z-index: 1; left: 0; top: 0; overflow: visible; pointer-events: none; will-change: transform; }
+.logo__stage { position: absolute; z-index: 1; left: 0; top: 0; overflow: visible; pointer-events: none; will-change: transform; transition: opacity 0.2s ease; }
+/* Kopfzeile weggescrollt: das laufende H darf nicht in die Seite hängen */
+.site-header.is-hidden .logo__stage { opacity: 0; }
 .logo__stage path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .logo__stage .logo__rope { fill: url(#seil); }
 .logo__stage .logo__flat { fill: var(--white); }
@@ -860,91 +862,41 @@ mark.ph-text {
 }
 
 /* ---------- Arbeiten ---------- */
-.work { padding-bottom: 20px; }
-.work__list { display: grid; gap: 20px; margin-top: clamp(3rem, 6vw, 5rem); padding-inline: 20px; }
-.work__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.work-card {
-  --tint: #333;
-  position: relative;
-  padding: clamp(1.5rem, 5vw, 5rem) clamp(1.25rem, 8.5vw, 7.75rem) 0;
-  color: var(--white);
-  background:
-    radial-gradient(120% 85% at 50% 0%, color-mix(in srgb, var(--tint) 75%, #000) 0%, #060606 72%);
+/* Projekte als kleine Browserfenster nebeneinander, am Handy untereinander. Die ganze Karte ist anklickbar. */
+.work__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.75rem, 4vw, 3.5rem); margin-top: clamp(2.5rem, 4.5vw, 4rem); }
+.work-card { position: relative; display: flex; flex-direction: column; }
+.work-card__window {
   overflow: hidden;
+  background: #ececec;
+  border-radius: 0.875rem;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 18px 40px -18px rgba(0, 0, 0, 0.28);
+  transition: transform 0.35s var(--ease-out);
 }
-.work__pair .work-card { padding-inline: clamp(1.25rem, 4vw, 3.5rem); }
-.work-card__media {
-  position: relative;
-  aspect-ratio: 16 / 8;
-  border-radius: 1.5rem;
-  overflow: hidden;
-  background: #0d0d0d;
-  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+/* Fensterleiste mit drei Punkten */
+.work-card__window::before {
+  content: "";
+  display: block;
+  height: 2.125rem;
+  background: radial-gradient(circle, #bcbcbc 0.3rem, transparent 0.34rem) 0.75rem 50% / 1.125rem 100% repeat-x;
+  clip-path: inset(0 calc(100% - 4.125rem) 0 0.75rem);
 }
-.work__pair .work-card__media { aspect-ratio: 4 / 3; }
-.work-card__media > img,
-.work-card__media > .mock { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 0; will-change: transform; }
-.work-card__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: clamp(1.5rem, 3vw, 2.75rem) 0 clamp(1.75rem, 3.5vw, 3.25rem);
+.work-card__window img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 3; object-fit: cover; object-position: 0 0; }
+.work-card__text { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding-top: 1.5rem; }
+.work-card h3 { font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem); }
+.work-card p { max-width: 42ch; margin: 0.4rem 0 1.25rem; font-size: 1rem; line-height: 1.5; color: var(--muted); }
+.work-card .pill { min-height: 2.75rem; margin-top: auto; padding-inline: 1.375rem; font-size: 0.9375rem; }
+.work-card .pill::after { content: ""; position: absolute; inset: 0; }
+.work-card .pill:active { scale: none; }   /* sonst schrumpft die Klickfläche beim Drücken auf den Knopf zusammen */
+@media (hover: hover) and (pointer: fine) {
+  .work-card:hover .work-card__window { transform: translateY(-6px); }
 }
-.work-card__bar h3 { font-size: clamp(1.5rem, 1rem + 1.5vw, 2.25rem); }
-.work-card__media > img { object-position: 50% 0; }
-.work-card__meta p { max-width: 48ch; margin-top: 0.4rem; font-size: 1rem; line-height: 1.5; color: rgba(255, 255, 255, 0.7); }
 
 /* "Weitere Projekte folgen" */
-.work-card--next {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem 2rem;
-  padding: clamp(2.5rem, 5vw, 4.5rem) clamp(1.25rem, 8.5vw, 7.75rem);
-  background:
-    radial-gradient(70% 140% at 100% 50%, rgba(79, 79, 255, 0.28), transparent 60%),
-    #060606;
-}
-.work-next__text {
-  font-size: clamp(1.9rem, 1.2rem + 2.4vw, 3.5rem);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-}
-.work-card mark.ph-text { outline-color: rgba(255, 255, 255, 0.55); }
-.work-card :focus-visible { outline-color: var(--violet); }
-@media (hover: hover) {
-  .section--light .work-card .pill:hover { background: var(--white); color: var(--black); border-color: var(--white); }
-}
+.work__next { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem 1.75rem; margin-top: clamp(3rem, 5vw, 4.5rem); }
+.work__next p { font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem); font-weight: 500; letter-spacing: -0.02em; }
 
-/* Website-Skizze als Platzhalter */
-.mock {
-  display: flex;
-  flex-direction: column;
-  gap: 4%;
-  padding: 4% 5%;
-  background: color-mix(in srgb, var(--tint) 18%, #0b0b0b);
-}
-.mock > span { display: block; border-radius: 6px; background: rgba(255, 255, 255, 0.08); }
-.mock__nav { height: 4%; background: linear-gradient(90deg, rgba(255,255,255,.5) 0 12%, transparent 12% 62%, rgba(255,255,255,.12) 62%) !important; }
-.mock__hero { height: 40%; background: color-mix(in srgb, var(--tint) 85%, #fff 5%) !important; }
-.mock__row { height: 3.5%; width: 80%; }
-.mock__row--short { width: 50%; }
-.mock__grid { flex: 1; display: grid !important; grid-auto-flow: column; gap: 3%; background: none !important; }
-.mock__grid i { border-radius: 6px; background: rgba(255, 255, 255, 0.08); }
-
-@media (max-width: 760px) {
-  .work__list, .work__pair { gap: 12px; }
-  .work__list { padding-inline: 12px; }
-  .work__pair { grid-template-columns: 1fr; }
-  .work-card__media { aspect-ratio: 4 / 3; border-radius: 1rem; }
-  .work-card__bar .pill { padding-inline: 1.25rem; min-height: 2.75rem; font-size: 0.9375rem; }
-}
-/* Handy: Button unter den Text, sonst wird die Textspalte zu schmal */
-@media (max-width: 560px) {
-  .work-card__bar { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+@media (max-width: 700px) {
+  .work__list { grid-template-columns: 1fr; gap: 3rem; }
 }
 
 /* ---------- Über uns: ganz unten, klappt beim Klick auf ---------- */
